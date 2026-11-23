@@ -1,5 +1,4 @@
 To do:
-	- Implement unit rotation
 	- Allow unit to shoot not only to the center of the building
 	- Shroud should be calculated as passable cell for every unit
 	- Change unit order/action structure
@@ -8,7 +7,6 @@ To do:
 	- when ordering scouted unit it don't stop scout
 	- when disabling order, unit should stop
 	- Disable effects under the fog - optimize the way how effects added to drawing queue
-	- Can't attack building by selected units
 
 - Medium priority bugs:
 	- Add Boost weapon (weapon for Amper unit)
