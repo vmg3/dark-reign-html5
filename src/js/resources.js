@@ -25,6 +25,33 @@ function ResourseLoader()
 			self.onComplete();
 		}
 	};
+
+	// 2026-11-23 fix (Parker's fork): count a media element as loaded on
+	// the FIRST terminal event, whatever it is. A resource that never
+	// fires 'loadedmetadata' must not freeze the whole load screen.
+	this._countOnce = function(el, src)
+	{
+		var done = false;
+		var count = function(evt){
+			if (done) return;
+			done = true;
+			//console.debug('ResourseLoader counted', evt.type, src);
+			self._counterUp();
+		};
+		['loadedmetadata', 'canplaythrough', 'canplay', 'loadeddata'].forEach(function(evt){
+			el.addEventListener(evt, count);
+		});
+		// failures are terminal too — one broken file must not stall
+		// the entire game behind an infinite load screen
+		el.addEventListener('error', function(evt){
+			console.warn('ResourseLoader: terminal error on', src, evt.type);
+			count(evt);
+		});
+		// <source> children surface their errors on the source element
+		el.addEventListener('stalled', function(evt){
+			console.warn('ResourseLoader: stalled', src);
+		});
+	};
 	
 	this._makeColoredImage = function(source_img, key, color)
 	{
@@ -115,16 +142,18 @@ function ResourseLoader()
 		//console.log('ResourseLoader:addSound', key, sound_path)
 		if (self.isSet(key))
 			return;
-	
+
 		var audio = new Audio();
 
 		audio.onerror = function(){
 			console.warn('failed to load', audio.src);
 		};
-		
-		audio.addEventListener('loadedmetadata', function(){
-			self._counterUp();
-		});
+
+		// 2026-11-23 fix (Parker's fork): modern browsers don't always
+		// deliver 'loadedmetadata' for Audio elements (especially before
+		// a user gesture / under preload policies), which stalled the
+		// load screen forever. Count the FIRST terminal event, once.
+		self._countOnce(audio, sound_path);
 
 		audio.src = sound_path;
 
@@ -155,19 +184,29 @@ function ResourseLoader()
 		video.addEventListener('abort', function(event){
 			console.warn('abort to load', video.src);
 		});
-		
-		video.addEventListener('loadedmetadata', function(){
-			self._counterUp();
-		});
+
+		// 2026-11-23 fix (Parker's fork): same stall guard as addSound.
+		// With a <source> child, some events surface on the source
+		// element, not the video — listen on both, count once.
+		self._countOnce(video, video_path);
 
 		$(source).attr({
-			// TODO check codec
-			type: 'video/webm',
+			// 2026-11-23 fix: no `type` attribute — a strict type that
+			// mismatches the server's MIME table makes Chromium reject
+			// the source outright (NETWORK_NO_SOURCE) even when the
+			// file is fine. Let the browser sniff it.
 			src: video_path
 		});
 
 		$(video).append(source);
-		
+
+		// <source> errors do NOT bubble to the video element — relay them
+		// so the once-guard above counts them as terminal.
+		$(source).on('error', function(){
+			console.warn('ResourseLoader: source failed for', video_path);
+			try { video.dispatchEvent(new Event('error')); } catch(e) {}
+		});
+
 		self.items[key] = video;
 		self.total++;
 
