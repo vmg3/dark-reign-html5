@@ -153,7 +153,14 @@ var MousePointer = {
 		
 		//Cursor draw
 		
-		if (game.debug.mouse_panning)
+		//Edge scrolling — 2026-11-23 (Parker's fork): unlocked from the
+		//debug flag and enabled by GAMECONFIG.edgeScroll (BAR-style: the
+		//cursor hugging the window edge pans the view; works fine in
+		//windowed mode because panning stops when the cursor leaves).
+		//Direction-change hysteresis reduced 500ms -> 120ms so the pan
+		//responds like a modern RTS instead of stepping once per half
+		//second.
+		if (game.debug.mouse_panning || GAMECONFIG.edgeScroll)
 		{
 			var move_x = 0, move_y = 0, cur_icon;
 			
@@ -173,7 +180,7 @@ var MousePointer = {
 			
 			if (move_x!=0 || move_y!=0)
 			{
-				if  (current_time > (this.panning_region_time + 500))
+				if  (current_time > (this.panning_region_time + 120))
 				{
 					game.viewport_move_mouse_x = move_x;
 					game.viewport_move_mouse_y = move_y;

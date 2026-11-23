@@ -62,6 +62,8 @@ var GAMECONFIG = {
 	playVideo: true,
 	defaultMusicVolume: 0,
 	defaultSoundVolume: 0.2,   // SFX down to a polite level
+	edgeScroll: true,          // 2026-11-23: BAR-style edge scrolling in
+	                           // windowed mode (was debug-only before)
 	shroud: true,
 	fog: true
 };
