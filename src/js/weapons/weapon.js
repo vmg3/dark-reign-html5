@@ -95,7 +95,9 @@ function WeaponHolder(config_name)
 	this.isTargetAlive = function()
 	{
 		if (target && target.type == 'object')
-			if (game.objects[target.objid] === undefined)
+		{
+			var obj = game.objects[target.objid];
+			if (obj === undefined)
 			{
 				if (unit.is_building)
 					unit.state = BUILDING_STATE_NORMAL;
@@ -104,6 +106,20 @@ function WeaponHolder(config_name)
 				target = null;
 				return false;
 			}
+			// 2026-11-23 fix: a destroyed building stays in game.objects
+			// as a damaged shell until cleanup, so existence alone said
+			// "alive" — attackers locked onto corpses and never re-target
+			// or returned to stand. Zero/negative health = dead target.
+			if (obj.health !== undefined && obj.health <= 0)
+			{
+				if (unit.is_building)
+					unit.state = BUILDING_STATE_NORMAL;
+				else
+					unit.state = UNIT_STATE_STAND;
+				target = null;
+				return false;
+			}
+		}
 		return true;
 	};
 	

@@ -278,8 +278,19 @@ var MousePointer = {
 			}
 			
 			if (
-				game.objects[objid].player!=PLAYER_HUMAN && 
-					game.players[PLAYER_HUMAN].isEnemy(game.objects[objid].player))
+				// 2026-11-23 fix: neutral buildings (civilian structures)
+				// were unattackable — original DR lets you level them.
+				// Show ATTACK cursor when a selected unit can do it.
+				(
+					game.objects[objid].player != PLAYER_HUMAN &&
+						game.players[PLAYER_HUMAN].isEnemy(game.objects[objid].player)
+				) || (
+					game.objects[objid].player == PLAYER_NEUTRAL &&
+						game.selected_objects.length > 0 &&
+						!game.selected_info.is_building &&
+						game.selected_info.can_attack_ground
+				)
+			)
 			{
 				if (this._checkAttackAbility(objid))
 					return this._drawCursor(current_time, Cursor.ATTACK);
@@ -467,10 +478,21 @@ var MousePointer = {
 							}
 						}
 						
-						//Attack enemy unit
+						//Attack enemy unit — and neutral buildings (2026-11-23
+						//fix: civilian structures were unattackable; original
+						//DR lets selected units level them). Friendly/neutral
+						//harvest, heal, fix and rearm orders above all
+						//return first, so this only fires on a target.
 						if (
-							game.objects[unitid].player!=PLAYER_HUMAN && 
-								game.players[PLAYER_HUMAN].isEnemy(game.objects[unitid].player))
+							(
+								game.objects[unitid].player!=PLAYER_HUMAN &&
+									game.players[PLAYER_HUMAN].isEnemy(game.objects[unitid].player)
+							) || (
+								game.objects[unitid].player == PLAYER_NEUTRAL &&
+									!game.selected_info.is_building &&
+									game.selected_info.can_attack_ground
+							)
+						)
 						{
 							if (this._checkAttackAbility(unitid))
 								this._actAttack(pos);
