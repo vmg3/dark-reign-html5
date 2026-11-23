@@ -15,11 +15,15 @@ function Graph(grid, move_mode, avoid_others)
 {
 	var nodes = [], type, x, y, row;
 
-	for (x = 0; x < (grid.length - 1); ++x) 
+	// 2026-11-23 fix: this loop used `grid.length - 1` / `row.length - 1`,
+	// so the LAST row and column of the map never became graph nodes —
+	// units could not path to or along any map edge, and an edge
+	// destination resolved to an undefined end node.
+	for (x = 0; x < grid.length; ++x)
 	{
 		nodes[x] = [];
-        
-		for (y = 0, row = grid[x]; y < (row.length - 1); ++y)
+
+		for (y = 0, row = grid[x]; y < row.length; ++y)
 		{
 			type = 1;
 			if (row[y].type==CELL_TYPE_WATER && move_mode==MOVE_MODE_GROUND)
@@ -254,9 +258,27 @@ var astar = {
 					continue;
 				}
 
+				// 2026-11-23 fix: diagonal movement costs more than
+				// straight movement (the old code charged cost 1 for
+				// diagonals, so paths zigzagged through corners for free),
+				// and a diagonal may NOT cut the corner between two
+				// blocked orthogonals — that let units squeeze through
+				// diagonal gaps between buildings.
+				var dx = Math.abs(neighbor.x - currentNode.x),
+				    dy = Math.abs(neighbor.y - currentNode.y),
+				    diagonal = (dx === 1 && dy === 1),
+				    stepCost = diagonal ? 1.41 : 1;
+
+				if (diagonal) {
+					var sideA = grid[currentNode.x] && grid[currentNode.x][neighbor.y],
+					    sideB = grid[neighbor.x] && grid[neighbor.x][currentNode.y];
+					if (!sideA || sideA.isWall() || !sideB || sideB.isWall())
+						continue;
+				}
+
 				// The g score is the shortest distance from start to current node.
 				// We need to check if the path we have arrived at this neighbor is the shortest one we have seen yet.
-				var gScore = currentNode.g + neighbor.cost;
+				var gScore = currentNode.g + stepCost;
 				var beenVisited = neighbor.visited;
 
 				if(!beenVisited || gScore < neighbor.g) {
@@ -264,7 +286,7 @@ var astar = {
 					// Found an optimal (so far) path to this node.  Take score for node to see how good it is.
 					neighbor.visited = true;
 					neighbor.parent = currentNode;
-					neighbor.h = neighbor.h || astar.manhattan(neighbor.pos, end.pos);
+					neighbor.h = neighbor.h || astar.octile(neighbor.pos, end.pos);
 					neighbor.g = gScore;
 					neighbor.f = neighbor.g + neighbor.h;
 
@@ -284,13 +306,24 @@ var astar = {
 		return [];
 	},
 	
-	manhattan: function(pos0, pos1) 
+	manhattan: function(pos0, pos1)
 	{
 		var d1 = Math.abs (pos1.x - pos0.x);
 		var d2 = Math.abs (pos1.y - pos0.y);
 		return d1 + d2;
 	},
-	
+
+	// 2026-11-23 fix: with diagonal steps at cost 1.41 the manhattan
+	// heuristic OVERESTIMATES true distance (inadmissible), producing
+	// suboptimal paths. Octile is the admissible heuristic for 8-way
+	// grids: max + 0.41 * min.
+	octile: function(pos0, pos1)
+	{
+		var d1 = Math.abs(pos1.x - pos0.x),
+		    d2 = Math.abs(pos1.y - pos0.y);
+		return (d1 > d2) ? d1 + 0.41 * d2 : d2 + 0.41 * d1;
+	},
+
 	neighbors: function(grid, node) 
 	{
 		var ret = [];
