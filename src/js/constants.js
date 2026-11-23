@@ -58,10 +58,10 @@ var v = document.createElement('video');
 var VIDEO_TYPE = v.canPlayType('video/webm') ? 'webm' : 'mp4';
 
 var GAMECONFIG = {
-	playMusic: true,
+	playMusic: false,          // 2026-11-23: music off by default (ear-saver)
 	playVideo: true,
-	defaultMusicVolume: 1,
-	defaultSoundVolume: 1,
+	defaultMusicVolume: 0,
+	defaultSoundVolume: 0.2,   // SFX down to a polite level
 	shroud: true,
 	fog: true
 };
