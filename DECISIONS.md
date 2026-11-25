@@ -62,3 +62,21 @@ KNOWN OPEN ISSUES:
   - Build flow verified end-to-end but the nanoframe completion of
     generator #1 was never directly observed — watch for stalled
     construction in longer sessions.
+
+## D9 — Economy planner is PURE and the AIP text is its input format (2026-11-26)
+
+Roadmap item 2 lands its first half: `src/js/ai/economy.js` ports the 1997
+UCP/ACCOUNT spec (AIPDEF.H) — budgetary accounts (Slush_fund UNLIMITED /
+Base_building 40%/4000 / Offensive 60%/6000 in the real FDMED1.AIP),
+priority line items with NUMBER_TO_HAVE deficit logic, and the RATIO tier
+rules (lowest-priority-only, type-consistent per tier — violations report
+and skip, never freeze: D1 applied). The planner touches no game state;
+the caller prices intents and reserves money. The 1997 file IS the test
+fixture: scripts/test-economy.js parses the real FDMED1.AIP from the iso
+extract (15 checks, all pass).
+Ratio tables (`"FGSkyBike", "FGMediumTank", 0.5;`) are parsed but
+semantics deliberately deferred — spec says RATIO items belong in the
+lowest tier; whether the fork's caller resolves them against paired unit
+counts or whole-army counts is a wiring decision, not a parse decision.
+Next slice: wire plan() into an actual AI player loop (strategy.js is
+still an 8-line stub).
