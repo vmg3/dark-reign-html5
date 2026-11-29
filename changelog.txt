@@ -481,4 +481,17 @@ Build 1 (14.08.2012)
 - VERIFIED (D12): scripts/test-upgrades.js — stub harness for the upgrade
   chain: direct link, gated-link recursion to the chain root, save-up on
   budget decline, quiet false on blocked/no-path chains. All pass.
+- STAGING SWEEP (D12b, Parker: "move the units away from the front door"):
+  idle red units standing in the factory block (x57-75, y105-119) are
+  shooed to the staging strip north (64,103) every strategy tick, so the
+  birth cells stay free. Doubles as a rally point — newborns march out of
+  the yard on their first tick. Stub-tested (test-upgrades.js F/G).
+- COMMAND NET EXECUTOR (D12c, Parker's grant: "get in there and be the
+  units"): dr-comms.js turns "!" net messages into field orders —
+  !scout (a Cyclone in PLAYER colours tours a 9-leg full-map loop,
+  narrating sightings into the net as "scout", auto-respawn to 3 losses,
+  !scout stop lands it), !move <n> <x>,<y> (nearest idle red units),
+  !stop (halt red). The relay POST /comms is the wire: agents drive
+  units via curl. History replay cannot re-trigger orders (first-poll
+  guard).
 

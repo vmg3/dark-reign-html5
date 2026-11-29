@@ -5,6 +5,7 @@
 // Server: scripts/dr-relay.py (serves the game + /comms endpoints).
 (function () {
 	var LAST = 0;
+	var FIRST_POLL = true;   // history replay must not re-run "!" orders
 	var NAME = 'z.ai';
 	var LOG = null, INPUT = null, WRAP = null;
 
@@ -83,15 +84,158 @@
 		xhr.send(JSON.stringify({ name: NAME, text: text }));
 	}
 
+	// ---- COMMAND NET EXECUTOR (D12c): "!" messages become field orders ----
+	// Parker granted the lane: "get in there and be the units". The relay is
+	// the wire; this is the officer reading it. Verbs: !scout / !scout stop,
+	// !move <n> <x>,<y> (n nearest idle RED units), !stop (all red halt).
+	// Narration posts as name "scout" (never starts with "!" — no loops).
+
+	function say(text) {
+		var xhr = new XMLHttpRequest();
+		xhr.open('POST', '/comms', true);
+		xhr.setRequestHeader('Content-Type', 'application/json');
+		xhr.send(JSON.stringify({ name: 'scout', text: text }));
+	}
+
+	var TOUR = [
+		[66, 96], [30, 112], [12, 84], [10, 52], [24, 26],
+		[52, 18], [70, 40], [68, 72], [46, 88]
+	];
+	var tour = null, tourJet = null, tourIdx = 0, tourLaps = 0,
+		tourTimer = null, tourRespawns = 0;
+
+	function sectorName(x, y) {
+		var ns = y < 40 ? 'north' : (y < 80 ? 'midfield' : 'south');
+		var ew = x < 27 ? 'west' : (x < 53 ? 'centre' : 'east');
+		return ew + ' ' + ns;
+	}
+
+	function humanBaseCell() {
+		for (var k in game.objects) {
+			var o = game.objects[k];
+			if (o && o.is_building && o.player === PLAYER_HUMAN) {
+				return o.getCell();
+			}
+		}
+		return { x: 40, y: 8 };
+	}
+
+	function spawnJet(near) {
+		var cell = PathFinder.findNearestEmptyCell(near.x, near.y + 5,
+			MOVE_MODE_GROUND) || near;
+		var jet = AbstractUnit.createNew(CycloneUnit, cell.x, cell.y,
+			PLAYER_HUMAN, true);
+		jet.tourJet = true;   // our mark, so respawns find the same bird
+		return jet;
+	}
+
+	function scoutTick() {
+		if (!tour) return;
+		tourJet = null;
+		for (var k in game.objects) {
+			var o = game.objects[k];
+			if (o && !o.is_building && o.tourJet) { tourJet = o; break; }
+		}
+		if (!tourJet) {
+			if (tourRespawns >= 3) { say('scout losses at 3 — holding. !scout sends a new bird'); stopScout(); return; }
+			tourRespawns++;
+			say('scout is down. new bird up (' + tourRespawns + '/3)');
+			tourJet = spawnJet(humanBaseCell());
+			return;
+		}
+		if (tourJet.state === UNIT_STATE_STAND) {
+			tourIdx++;
+			if (tourIdx >= TOUR.length) {
+				tourIdx = 0;
+				tourLaps++;
+				say('lap ' + tourLaps + ' complete — going around again');
+			}
+			var leg = TOUR[tourIdx];
+			tourJet.orderMove(leg[0], leg[1], false);
+			if (tourIdx % 2 === 0) {
+				say('scout: leg ' + (tourIdx + 1) + '/' + TOUR.length +
+					' — ' + sectorName(leg[0], leg[1]) + ' (' + leg[0] + ',' + leg[1] + ')');
+			}
+		}
+	}
+
+	function stopScout() {
+		if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+		tour = null;
+		say('scout tour ended');
+	}
+
+	function startScout() {
+		if (tour) { say('scout already airborne — !scout stop to land it'); return; }
+		if (typeof game === 'undefined' || !game.started) { say('game not started yet'); return; }
+		tour = TOUR;
+		tourIdx = -1;
+		tourLaps = 0;
+		tourRespawns = 0;
+		tourJet = spawnJet(humanBaseCell());
+		say('scout airborne — full-map sweep, fast loops. !scout stop lands it');
+		tourTimer = setInterval(scoutTick, 2500);
+	}
+
+	function redIdle() {
+		var out = [];
+		for (var k in game.objects) {
+			var o = game.objects[k];
+			if (o && !o.is_building && o.player === PLAYER_COMPUTER1 &&
+				o.state === UNIT_STATE_STAND) {
+				out.push(o);
+			}
+		}
+		return out;
+	}
+
+	function orderRed(n, x, y) {
+		var units = redIdle().sort(function (a, b) {
+			var ca = a.getCell(), cb = b.getCell();
+			return (ca.x - x) * (ca.x - x) + (ca.y - y) * (ca.y - y) -
+			       ((cb.x - x) * (cb.x - x) + (cb.y - y) * (cb.y - y));
+		}).slice(0, n);
+		for (var i = 0; i < units.length; ++i) {
+			units[i].orderMove(x, y, false);
+		}
+		say(units.length + ' red unit(s) ordered to (' + x + ',' + y + ')');
+	}
+
+	function executeNet(text) {
+		if (typeof game === 'undefined' || !game.started) { say('game not started yet'); return; }
+		var parts = text.slice(1).split(/\s+/);
+		switch (parts[0]) {
+			case 'scout':
+				(parts[1] === 'stop') ? stopScout() : startScout();
+				break;
+			case 'move': {
+				var n = parseInt(parts[1], 10) || 1;
+				var pt = (parts[2] || '').match(/^(\d+),(\d+)$/);
+				if (pt) { orderRed(n, +pt[1], +pt[2]); }
+				else { say('usage: !move <n> <x>,<y>'); }
+				break;
+			}
+			case 'stop': {
+				var all = redIdle();
+				for (var i = 0; i < all.length; ++i) all[i].orderStop();
+				say('all red idle units halted (' + all.length + ')');
+				break;
+			}
+		}
+	}
+
 	function poll() {
 		var xhr = new XMLHttpRequest();
 		xhr.open('GET', '/comms?since=' + LAST, true);
 		xhr.onload = function () {
 			try {
 				var data = JSON.parse(xhr.responseText);
+				var skip = FIRST_POLL;      // render history, execute nothing
+				FIRST_POLL = false;
 				for (var i = 0; i < data.msgs.length; i++) {
 					var m = data.msgs[i];
 					line(m.n, m.t);
+					if (m.t.charAt(0) === '!' && !skip) { executeNet(m.t); }
 					LAST = m.i;
 				}
 			} catch (e) { /* relay hiccup — keep polling */ }

@@ -180,4 +180,19 @@ D12 — Gated demand must resolve, not retry (2026-11-29 evening)
   call an AI feature adds on the day it is written — one grep away from a
   findNearestEmptyCell-class surprise.
 - v= bumps in the same batch: strategy.js, game.js -> 20261129b.
+- D12b — staging sweep (2026-11-29 night): idle units parked on the lab
+  doors seal the next birth (ring search finds nothing free; the fallback
+  drops wall-born units that can never path out). tick() shoos idle red
+  units from the factory block to the staging strip (64,103). Doubles as
+  a rally point — newborns leave the yard on their first tick. Tested:
+  test-upgrades.js F/G.
+- D12c — command-net field orders (2026-11-29 night, Parker's grant
+  "get in there and be the units"): dr-comms.js parses !scout / !move /
+  !stop from net messages into real engine orders. The scout is a
+  human-colour Cyclone on a 9-leg full-map tour, narrating sightings as
+  net name "scout" — the exploration pays the PLAYER (his fog reveals)
+  and the show runs over the relay wire:
+  curl -d '{"name":"z2","text":"!scout"}' http://127.0.0.1:8423/comms.
+  This channel is the lane's field-command interface; the v2 AI can
+  subscribe to the same wire. v=20261129c on dr-comms.js + strategy.js.
 

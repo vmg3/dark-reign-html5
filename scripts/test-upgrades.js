@@ -94,4 +94,39 @@ setup(true, { 1: makeBuilding(assembly2, false) });
 check('E blocked chain = quiet false, no spend',
 	StrategyAI._tryUpgradeFor(freighter) === false && upgraded.length === 0);
 
+// F/G: staging sweep (D12b — Parker: "move the units away from the front
+// door"). UNIT_STATE_STAND is a browser global; pin it for the stubs.
+global.UNIT_STATE_STAND = 'stand';
+global.UNIT_STATE_MOVE = 'move';
+var orders = [];
+function makeUnit(x, y, state)
+{
+	return {
+		is_building: false,
+		player: PLAYER,
+		state: state,
+		getCell: function () { return { x: x, y: y }; },
+		orderMove: function (sx, sy) { orders.push([sx, sy]); }
+	};
+}
+global.EconomyAI = { reserve: function () { return true; } };
+global.InterfaceConstructManager = { _checkUpgrade: function () {} };
+global.game = { objects: {
+	1: makeUnit(60, 117, 'stand'),  // parked on the south lab door -> shooed
+	2: makeUnit(64, 103, 'stand'),  // already on the staging strip -> left
+	3: makeUnit(66, 110, 'move')    // walking through the yard -> left
+} };
+StrategyAI.player_type = PLAYER;
+StrategyAI.ucp = { name: 'stub' };
+StrategyAI._sweepYard();
+check('F door-parker shooed to staging',
+	orders.length === 1 &&
+	orders[0][0] === StrategyAI.STAGING_CELL.x &&
+	orders[0][1] === StrategyAI.STAGING_CELL.y);
+
+orders.length = 0;
+global.game.objects[1] = makeUnit(64, 104, 'stand');  // staged strip edge
+StrategyAI._sweepYard();
+check('G staged/staging units left alone', orders.length === 0);
+
 process.exit(failures ? 1 : 0);

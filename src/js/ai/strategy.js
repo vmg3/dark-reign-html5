@@ -185,6 +185,10 @@ var StrategyAI = {
 				this._executeAttack(state.base_pos, state.combat);
 			}
 		}
+
+		// keep the factory block clear so births never hit the wall-born
+		// fallback (D12b)
+		this._sweepYard();
 	},
 
 	_scan: function()
@@ -347,6 +351,37 @@ var StrategyAI = {
 		for (var i = 0; i < units.length; ++i)
 		{
 			units[i].orderAttack(target, false);
+		}
+	},
+
+	// v1.2 (Parker report: units parked on the lab doors can seal the next
+	// birth inside the footprint — produce()'s ring search finds no free
+	// cell and the fallback drops the newborn on BUILDING tiles, where no
+	// path can ever start): idle red units standing in the factory block
+	// are shooed to the staging strip north of the compound every strategy
+	// tick. Workers included — rigs idle at a door block exactly like
+	// bikers. Doubles as a rally point: newborns march out of the yard on
+	// their first tick instead of loitering at the exits.
+	YARD_RECT: { x1: 57, y1: 105, x2: 75, y2: 119 },
+	STAGING_CELL: { x: 64, y: 103 },
+
+	_sweepYard: function()
+	{
+		var rect = this.YARD_RECT, staging = this.STAGING_CELL, k, u, cell;
+		for (k in game.objects)
+		{
+			u = game.objects[k];
+			if (!u || u.is_building || u.player !== this.player_type ||
+				u.state !== UNIT_STATE_STAND)
+			{
+				continue;
+			}
+			cell = u.getCell();
+			if (cell.x >= rect.x1 && cell.x <= rect.x2 &&
+				cell.y >= rect.y1 && cell.y <= rect.y2)
+			{
+				u.orderMove(staging.x, staging.y, false);
+			}
 		}
 	},
 
