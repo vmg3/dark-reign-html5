@@ -97,9 +97,14 @@
 		xhr.send(JSON.stringify({ name: 'scout', text: text }));
 	}
 
+	// 2026-11-29 23:35 lock: first tour leg (66,96) crossed into red's
+	// engagement envelope and the game froze mid-fight vs the fly unit —
+	// ground-vs-fly is a path this sandbox never walked. Legs rerouted to
+	// keep >=14 cells clear of red's yard (57-75 / 103-119) until that
+	// engagement path is understood. Red's area stays known anyway.
 	var TOUR = [
-		[66, 96], [30, 112], [12, 84], [10, 52], [24, 26],
-		[52, 18], [70, 40], [68, 72], [46, 88]
+		[58, 88], [30, 108], [12, 84], [10, 52], [24, 26],
+		[52, 18], [70, 40], [68, 72], [44, 84]
 	];
 	var tour = null, tourJet = null, tourIdx = 0, tourLaps = 0,
 		tourTimer = null, tourRespawns = 0;
@@ -235,8 +240,13 @@
 				for (var i = 0; i < data.msgs.length; i++) {
 					var m = data.msgs[i];
 					line(m.n, m.t);
-					if (m.t.charAt(0) === '!' && !skip) { executeNet(m.t); }
+					// mark read FIRST — a throwing order must never cause
+					// a refetch storm (that was the 23:35 lock suspect #1)
 					LAST = m.i;
+					if (m.t.charAt(0) === '!' && !skip) {
+						try { executeNet(m.t); }
+						catch (e) { say('order failed: ' + (e && e.message ? e.message : e)); }
+					}
 				}
 			} catch (e) { /* relay hiccup — keep polling */ }
 		};
