@@ -166,13 +166,13 @@ var InterfaceMinimap = {
 			for (x = 0; x < CurrentLevel.minimap.x; ++x)
 			{
 				cell = CurrentLevel.map_cells[parseInt(x/x_prop)][parseInt(y/y_prop)];
-				if (cell.shroud == 1)
+				if (cell.shroud == 1 && !GAMECONFIG.reveal)  // 2026-11-27 (z): EXPLORE lights the minimap
 				{
 					img.data[cur_position] = 0;
 					img.data[cur_position + 1] = 0;
 					img.data[cur_position + 2] = 0;
 				}
-				else if (cell.fog == 0)
+				else if (cell.fog == 0 && !GAMECONFIG.reveal)
 				{
 					img.data[cur_position] *= 0.7;
 					img.data[cur_position + 1] *= 0.7;

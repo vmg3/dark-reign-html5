@@ -365,6 +365,11 @@ var InterfaceGUI = {
 			location.href = '/menu.html'
 		});
 
+		// 2026-11-27 (z): in-game Field Manual access
+		if ($('#menu_manual').length) $('#menu_manual').click(function(){
+			window.open('tutorial.html', '_blank');
+		});
+
 		$(document).keydown(function(event) {
 			var prevent = true;
 			switch (event.which)

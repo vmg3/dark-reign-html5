@@ -8,16 +8,16 @@
 		<meta name="theme-color" content="#fe5406">
     	<link rel="manifest" href="/manifest.json" importance="low" >
 		<link href="css/main.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="js/lib/jquery.min.js"></script>
-		<script type="text/javascript" src="js/lib/howler.min.js"></script>
-		<script type="text/javascript" src="js/constants.js"></script>
-		<script type="text/javascript" src="js/interface/font.js"></script>
-		<script type="text/javascript" src="js/resources.js"></script>
-		<script type="text/javascript" src="js/browser_check.js"></script>
-		<script type="text/javascript" src="js/shell/scroll.js"></script>
-		<script type="text/javascript" src="js/shell/main.js"></script>
-		<script type="text/javascript" src="js/shell/archive.js"></script>
-		<script type="text/javascript" src="js/shell/menu.js"></script>
+		<script type="text/javascript" src="js/lib/jquery.min.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/lib/howler.min.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/constants.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/interface/font.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/resources.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/browser_check.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/shell/scroll.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/shell/main.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/shell/archive.js?v=20261127c"></script>
+		<script type="text/javascript" src="js/shell/menu.js?v=20261127c"></script>
 	</head>
 	<body class="body-game">
 		<div class="shell-main">
@@ -29,6 +29,7 @@
 				<div id="video_container"></div>
 				
 				<div id="level_select">
+					<div id="link_manual_ls" style="position:fixed;bottom:9%;left:50%;transform:translateX(-50%);text-align:center;cursor:pointer;color:#ffb020;font:bold 13px 'Lucida Console',Monaco,monospace;letter-spacing:3px;text-shadow:0 0 10px rgba(255,176,32,.4);" title="Field Manual — keys and controls">FIELD MANUAL</div>
 					<div class="link top moovable" data-to="objective" data-way="up">
 						<div class="bull"></div><br>
 						<div class="text" id="link_mession_text"></div>
@@ -60,6 +61,8 @@
 				</div>
 				
 				<div id="objective">
+					<div id="link_explore_obj" style="position:fixed;bottom:7%;right:26%;cursor:pointer;color:#7fd4ff;font:bold 15px 'Lucida Console',Monaco,monospace;letter-spacing:3px;text-shadow:0 0 12px rgba(127,212,255,.5);" title="EXPLORE — see the whole map, relaxed speed, perfect for learning">EXPLORE</div>
+					<div id="link_manual_obj" style="position:fixed;top:5%;right:4%;cursor:pointer;color:#ffb020;font:bold 12px 'Lucida Console',Monaco,monospace;letter-spacing:2px;text-shadow:0 0 10px rgba(255,176,32,.4);" title="Field Manual — keys and controls">FIELD MANUAL</div>
 					<div class="link-obj fg moovable" data-param="fg" data-to="launch" data-way="up">
 						<div class="bull"></div>
 						<div class="text" id="link_fg_text"></div>
@@ -89,6 +92,7 @@
 					<div class="scroll slider" id="obj_scroll_slider"></div>
 				</div>
 				
+				<div id="link_explore_launch" style="position:fixed;bottom:16%;left:50%;transform:translateX(-50%);cursor:pointer;color:#7fd4ff;font:bold 15px 'Lucida Console',Monaco,monospace;letter-spacing:3px;text-shadow:0 0 12px rgba(127,212,255,.5);" title="EXPLORE — see the whole map, relaxed speed">EXPLORE</div>
 				<div id="launch">
 					<div class="link-back moovable" data-to="back" data-way="down">
 						<div class="text" id="link_lan_back_text"></div>

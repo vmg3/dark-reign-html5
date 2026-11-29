@@ -104,6 +104,8 @@ var InterfaceFogOfWar = {
 		
 	_getCellFogState: function(x, y)
 	{
+		if (GAMECONFIG.reveal)  // 2026-11-27 (z): EXPLORE learner mode — no fog anywhere
+			return 0;
 		if (x < 0)
 			x = 0;
 		if (x > this._last_x)
@@ -126,7 +128,7 @@ var InterfaceFogOfWar = {
 		{
 			pixel_pos = MapCell.cellToPixel({x: x, y: y});
 			
-			if (this._first_draw && GAMECONFIG.shroud && correct_cell && CurrentLevel.map_cells[x][y].shroud==1)
+			if (this._first_draw && GAMECONFIG.shroud && !GAMECONFIG.reveal && correct_cell && CurrentLevel.map_cells[x][y].shroud==1)  // 2026-11-27 (z): EXPLORE skips black
 			{
 				this._fog_ctx.fillRect(pixel_pos.x, pixel_pos.y, CELL_SIZE, CELL_SIZE);
 			}

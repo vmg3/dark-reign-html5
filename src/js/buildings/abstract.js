@@ -548,9 +548,21 @@ function AbstractBuilding()
 	
 	this.produce = function(obj)
 	{
-		var cell = this.getCell(), unit = AbstractUnit.createNew(obj, cell.x + 2, cell.y + 2, this.player); //@todo: change position?
-		cell = PathFinder.findNearestEmptyCell(cell.x, cell.y + 5, unit._proto.move_mode);
-		unit.orderMove(cell);
+		// 2026-11-28 fix (Parker report: "constructors get stuck in the labs —
+		// all labs"): the unit used to be CREATED at cell+2, INSIDE the lab
+		// footprint. A ground unit born on BUILDING tiles starts its first
+		// findPath from a WALL node (Graph marks building cells type=0), the
+		// search returns no path, and the rig stands on the lab floor forever.
+		// The old escape-cell search was fine — the birth position was poison.
+		// Fix: create the unit AT a real empty cell (the proto's move_mode is
+		// known before creation). Fallback = old behaviour if the base is
+		// completely packed.
+		var base = this.getCell();
+		var cell = PathFinder.findNearestEmptyCell(base.x, base.y + 5, obj.move_mode);
+		if (cell)
+			AbstractUnit.createNew(obj, cell.x, cell.y, this.player);
+		else
+			AbstractUnit.createNew(obj, base.x + 2, base.y + 2, this.player);
 	};
 	
 	this.isUpgradePossible = function()

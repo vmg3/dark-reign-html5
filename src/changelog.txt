@@ -1,0 +1,20 @@
+
+## 2026-11-27c (z) — EXPLORE learner mode (Parker's 8-year-old directive)
+- Launch suffix '-x' (game.html#fg1-x): GAMECONFIG.reveal + slow. Menu adds a
+  blue EXPLORE word next to LAUNCH on the mission-brief screen and on the
+  launch screen (defaults to the gentle FG raid if no faction chosen).
+- REVEAL: InterfaceFogOfWar._getCellFogState returns 0 (no fog sprites) and
+  first-draw black shroud fill gated; game.js terrain-paint gate, map_cell
+  isFogged (selection), minimap darkness, effects visibility — all gated on
+  GAMECONFIG.reveal. NOTE: cell.fog is a live sight-sum (reset via
+  _checkIfRedrawRequired syncing fog=fog_new_state) — data-level bulk reveals
+  get wiped every tick; the READ gates are the only correct patch points.
+- SPEED: game timers use RUNS_PER_SECOND * (slow ? 0.5 : 1) — half speed.
+- Plain LAUNCH resets explore_mode (menu.js launch_btn handler) — no sticky mode.
+- VERIFIED: #fg1-x fully revealed (terrain, turrets, minimap lit), #fg1 normal
+  fog intact. GOTCHA that cost time: python http.server sends no Cache-Control
+  -> Chrome heuristic-caches the HTML itself; stale script tags look like code
+  bugs. Bust the page URL (?fresh=1) when testing, and version-param every edit.
+- Manual updated: EXPLORE section + IMP1 briefing corrected (enemy AI is
+  defensive-only: tactical.js + defense.js are the ONLY wired modules;
+  economy/strategy exist unused — the enemy never builds or attacks first).

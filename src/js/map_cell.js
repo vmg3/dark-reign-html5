@@ -103,6 +103,7 @@ MapCell.cellToPixel = function(cell_pos)
 
 MapCell.isFogged = function(pos)
 {
+	if (GAMECONFIG.reveal) return false;  // 2026-11-27 (z): EXPLORE — everything selectable
 	return (CurrentLevel.map_cells[pos.x][pos.y].fog == 0);
 };
 

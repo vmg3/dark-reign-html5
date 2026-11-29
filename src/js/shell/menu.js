@@ -70,6 +70,17 @@ function GameMenu()
 			$('#link_fg_text').css('background-image', self.makeLinkImage('FREEDOM GUARD'));
 			$('#link_imp_text').css('background-image', self.makeLinkImage('IMPERIUM'));
 			$('#link_launch_text').css('background-image', self.makeLinkImage('LAUNCH'));
+
+			// 2026-11-27 (z): FIELD MANUAL link on level select + launch screens
+			$('#link_manual_ls, #link_manual_obj').on('click', function(){
+				window.open('tutorial.html', '_blank');
+			});
+
+			// 2026-11-27 (z): EXPLORE learner launch — see everything, half speed
+			$('#link_explore_obj, #link_explore_launch').on('click', function(){
+				self.explore_mode = true;
+				self.startLevel();
+			});
 			
 			self.getLevelInfo(function(info){
 				$('#level_name').css('background-image', 'url("' + self.fontRed.getDataUrl(info.name) + '")');
@@ -241,6 +252,13 @@ function GameMenu()
 			
 		var video = self.resources.get(video_name), $cont = $('#video_container');
 		video.muted = !!muted
+		// 2026-11-27 fix (z): a missing/broken video must SKIP, not hang the
+		// menu behind a dead black element. play() on an already-errored
+		// source may never settle, so listen for the error directly.
+		video.addEventListener('error', function(){
+			console.warn('menu video failed, skipping:', video_name);
+			skip();
+		});
 		video.addEventListener('ended', function(){
 			this.removeEventListener('ended', arguments.callee, false);
 			$('#video_container').html('');
@@ -285,8 +303,9 @@ function GameMenu()
 	
 	this.startLevel = function()
 	{
-		var side = $('#launch').attr("class");
-		document.location.href = 'game.html#' + side + self.current_level;
+		var side = $('#launch').attr("class") || 'fg';  // 2026-11-27 (z): EXPLORE from the brief defaults to the gentle FG raid
+		var suffix = self.explore_mode ? '-x' : '';  // 2026-11-27 (z): EXPLORE learner mode
+		document.location.href = 'game.html#' + side + self.current_level + suffix;
 	};
 }
 
@@ -316,6 +335,7 @@ $(function(){
 		game.navigate($this.attr('data-to'), $this.attr('data-way'), $this.attr('data-param'));
 	});
 	$('#launch_btn').click(function(){
+		game.explore_mode = false;  // 2026-11-27 (z): plain LAUNCH is never explore
 		game.startLevel();
 	});
 	$('#archive_up').click(function(){

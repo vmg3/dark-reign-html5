@@ -63,6 +63,11 @@ function Game()
 
 		window.addEventListener("hashchange", (event) => { 
 			var level = (window.location.hash).substr(1);
+			if (level.slice(-2) === '-x') {  // 2026-11-27 (z): EXPLORE learner suffix
+				GAMECONFIG.reveal = true;
+				GAMECONFIG.slow = true;
+				level = level.slice(0, -2);
+			}
 
 			if (level) {
 				this.loadLevel(level, () => {
@@ -73,6 +78,11 @@ function Game()
 		
 		// Load level via hash
 		var level = (window.location.hash || '#fg1').substr(1);
+		if (level.slice(-2) === '-x') {  // 2026-11-27 (z): EXPLORE learner suffix
+			GAMECONFIG.reveal = true;
+			GAMECONFIG.slow = true;
+			level = level.slice(0, -2);
+		}
 
 		this.loadLevel(level, init_finish_callback);
 	};
@@ -210,6 +220,8 @@ function Game()
 			
 			// Generate map
 			levelBuilder.generateMap();
+
+			// 2026-11-27 (z): EXPLORE reveal lives in InterfaceFogOfWar._getCellFogState
 			InterfaceFogOfWar.redrawFog();
 
 			// Inut Gui
@@ -242,7 +254,7 @@ function Game()
 				GAME_TIMER = WorkerTimers.setTimeout(function(){
 					game.run();
 					render();
-				}, 1000 / RUNS_PER_SECOND);
+				}, 1000 / (RUNS_PER_SECOND * (GAMECONFIG.slow ? 0.5 : 1)));  // 2026-11-27 (z): EXPLORE half-speed
 			}());
 		} else {
 
@@ -252,14 +264,14 @@ function Game()
 				GAME_TIMER = setTimeout(function(){
 					game.run();
 					render();
-				}, 1000 / RUNS_PER_SECOND);
+				}, 1000 / (RUNS_PER_SECOND * (GAMECONFIG.slow ? 0.5 : 1)));  // 2026-11-27 (z): EXPLORE half-speed
 			}());
 	
 			/*			
 			GAME_TIMER && clearInterval(GAME_TIMER)
 			GAME_TIMER = setInterval(function(){
 				game.run();
-			}, 1000 / RUNS_PER_SECOND);
+			}, 1000 / (RUNS_PER_SECOND * (GAMECONFIG.slow ? 0.5 : 1)));  // 2026-11-27 (z): EXPLORE half-speed
 			*/
 		}
 
@@ -443,7 +455,7 @@ function Game()
 					if (CurrentLevel.map_cells[top_x+x][top_y+y].building != -1)
 						onscreen[CurrentLevel.map_cells[top_x+x][top_y+y].building] = 1;
 					
-					if (CurrentLevel.map_cells[top_x+x][top_y+y].fog == 0)
+					if (CurrentLevel.map_cells[top_x+x][top_y+y].fog == 0 && !GAMECONFIG.reveal)  // 2026-11-27 (z): EXPLORE draws all terrain
 						continue;
 					
 					if (CurrentLevel.map_cells[top_x+x][top_y+y].ground_unit != -1)

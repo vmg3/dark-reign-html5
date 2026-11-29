@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dark Reign — Field Manual</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 18px 60px;
+    background: #14100a radial-gradient(ellipse at 50% -10%, #2a2013 0%, #14100a 62%);
+    color: #d8cdb4; font: 15px/1.55 "Lucida Console", Monaco, monospace;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 {
+    color: #ffb020; text-align: center; letter-spacing: 4px;
+    font-size: 26px; margin: 6px 0 2px; text-shadow: 0 0 14px rgba(255,176,32,.35);
+  }
+  .sub { text-align: center; color: #8f8368; font-size: 12px; letter-spacing: 2px; margin-bottom: 26px; }
+  h2 {
+    color: #ffb020; font-size: 15px; letter-spacing: 3px; margin: 30px 0 10px;
+    border-bottom: 1px solid #3d3222; padding-bottom: 6px;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td { padding: 5px 10px; vertical-align: top; border-bottom: 1px dotted #2e2617; }
+  td.k { white-space: nowrap; width: 1%; }
+  kbd {
+    display: inline-block; min-width: 26px; text-align: center;
+    background: #241d10; border: 1px solid #6b5a2e; border-bottom-width: 3px;
+    border-radius: 4px; padding: 2px 8px; color: #ffd270; font: bold 13px/1.3 inherit;
+  }
+  .mouse { color: #ffd270; font-weight: bold; }
+  b.g { color: #7fd4ff; }      /* game terms */
+  b.warn { color: #ff6a4a; }
+  .card {
+    background: rgba(36,29,16,.55); border: 1px solid #3d3222; border-radius: 6px;
+    padding: 14px 18px; margin: 10px 0;
+  }
+  .lvl { display: inline-block; margin: 4px 10px 4px 0; padding: 8px 14px; background: rgba(36,29,16,.55); border: 1px solid #3d3222; border-radius: 6px; vertical-align: top; width: 46%; min-width: 260px;}
+  .lvl h3 { margin: 0 0 6px; color: #ffb020; font-size: 14px; letter-spacing: 2px; }
+  .back {
+    display: block; width: 200px; margin: 30px auto 0; text-align: center;
+    color: #ffb020; border: 1px solid #6b5a2e; border-radius: 4px;
+    padding: 10px 0; text-decoration: none; letter-spacing: 3px; font-size: 13px;
+  }
+  .back:hover { background: #241d10; }
+  .foot { text-align: center; color: #6a5f49; font-size: 11px; margin-top: 26px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FIELD MANUAL</h1>
+  <div class="sub">DARK REIGN: THE FUTURE OF WAR — HTML5 FIELD EDITION</div>
+
+  <div class="card">
+    <b style="color:#ffb020">THE WAR IN ONE PARAGRAPH.</b> Two factions fight over water on the
+    desert world of Teron — the <b class="g">Freedom Guard</b> and the <b class="g">Imperium</b>.
+    You gather <b>water</b> (your credits), spend it on buildings and units, and wipe out
+    every enemy structure and unit on the map. There IS an opponent: an AI commander runs the
+    enemy side — builds, defends and counter-attacks. In the raid mission it starts behind a
+    ring of plasma turrets; in others it owns a whole base.
+  </div>
+
+  <h2>THE BATTLEFIELD</h2>
+  <div>
+    <div class="lvl"><h3>FG1 — WATER RAID (Freedom Guard)</h3>
+      You get a small base: 3 Construction Rigs, Headquarters, Launch Pad, Power, <b>15,000</b> credits.
+      Enemy: an Imperium rig holed up in the south-east behind <b class="warn">5 Plasma Turrets</b>.
+      A raid — bring escorts, don't feed units one at a time.</div>
+    <div class="lvl"><h3>IMP1 — IMPERIUM FRONT (Imperium)</h3>
+      You get 4,000 credits, HQ, Launch Pad, Power — and must build up fast.
+      Enemy: a <b class="warn">full Freedom Guard base</b> — HQ, two water pads, power, laser turrets.
+      It defends its ground (it does not attack first or build new bases) — you have time to prepare.</div>
+    <div class="lvl"><h3>TEST LEVELS (Beta)</h3>
+      Sandbox layout for experiments — same enemy-garrison script as the raid.</div>
+  </div>
+
+  <h2>EXPLORE MODE (for first-timers)</h2>
+  <div class="card">
+    The blue <b style="color:#7fd4ff">EXPLORE</b> word next to LAUNCH starts the same mission with
+    <b>no fog of war</b> — the whole map, every enemy turret and unit, all in plain sight — and the game
+    runs at <b>half speed</b> so there is time to think. Nothing attacks you first: the enemy only fights
+    back when you come to it. Click around, move units, build things, watch what happens. That is how you
+    learn. When it feels easy, take the same mission with LAUNCH and play it properly.
+  </div>
+
+  <h2>MOUSE</h2>
+  <table>
+    <tr><td class="k"><span class="mouse">LEFT CLICK</span></td><td>Select a unit or building.</td></tr>
+    <tr><td class="k"><span class="mouse">LEFT DRAG</span></td><td>Selection box — grab a whole group.</td></tr>
+    <tr><td class="k"><span class="mouse">RIGHT CLICK</span></td><td>Order: move / attack / build-resume, depending on target.</td></tr>
+    <tr><td class="k"><span class="mouse">SIDEBAR CELL — LEFT</span></td><td>Queue that building or unit.</td></tr>
+    <tr><td class="k"><span class="mouse">SIDEBAR CELL — RIGHT</span></td><td>Alternate action (e.g. queue-per-click helpers).</td></tr>
+    <tr><td class="k"><span class="mouse">HOVER CELL</span></td><td>Info popup: cost, stats, description.</td></tr>
+  </table>
+
+  <h2>KEYS</h2>
+  <table>
+    <tr><td class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd></td><td>Scroll the camera. (Or push the viewport edge with the mouse.)</td></tr>
+    <tr><td class="k"><kbd>ESC</kbd></td><td>Cancel the current placement / selected order button.</td></tr>
+    <tr><td class="k"><kbd>0</kbd>–<kbd>9</kbd></td><td>Select tactical group 0–9.</td></tr>
+    <tr><td class="k"><kbd>CTRL</kbd>+<kbd>0</kbd>–<kbd>9</kbd></td><td>Assign selected units as tactical group 0–9.</td></tr>
+    <tr><td class="k"><kbd>A</kbd></td><td>Attack-move state — advance and engage on sight.</td></tr>
+    <tr><td class="k"><kbd>S</kbd></td><td>Stop selected units where they stand.</td></tr>
+    <tr><td class="k"><kbd>P</kbd></td><td>Pause / unpause. The war can wait. Read the map.</td></tr>
+    <tr><td class="k"><kbd>M</kbd></td><td>Music on/off.</td></tr>
+    <tr><td class="k"><kbd>`</kbd> (tilde)</td><td>Open/close the <b>COMMAND NET</b> chat console. <kbd>ENTER</kbd> sends.</td></tr>
+  </table>
+
+  <h2>THE SIDEBAR</h2>
+  <table>
+    <tr><td class="k"><b class="g">TOP BAR</b></td><td>Credits (green number) and power. Watch both — buildings cost upkeep.</td></tr>
+    <tr><td class="k"><b class="g">BUILD</b></td><td>Everything you can queue: buildings and units. Pick a cell, place on the map with the placement ghost. <kbd>ESC</kbd> cancels placement.</td></tr>
+    <tr><td class="k"><b class="g">COMMS</b></td><td>Unit dossiers and intel.</td></tr>
+    <tr><td class="k"><b class="g">MENU</b></td><td>Restart mission, quit to menu. Field Manual lives on the menu screens too.</td></tr>
+    <tr><td class="k"><b class="g">UPGRADE</b></td><td>Upgrade the Headquarters when you can afford it — bigger base, better tech.</td></tr>
+  </table>
+
+  <h2>FIRST 5 MINUTES (RAID OP)</h2>
+  <div class="card">
+    1. Send rigs to build a <b class="g">Taelon Power</b> if missing, then a <b class="g">Training Facility</b>.<br>
+    2. Keep credits flowing — water is money; your Launch Pad funds the war.<br>
+    3. Build <b>8–12 troops</b> BEFORE poking south. The enemy sits behind <b class="warn">5 Plasma Turrets</b> —
+    turrets win against trickles.<br>
+    4. Group your assault (<kbd>CTRL</kbd>+<kbd>1</kbd>), approach together, <kbd>A</kbd> attack-move in.<br>
+    5. Losing units to turrets one by one is how raids die. Commit together or not at all.
+  </div>
+
+  <h2>ORDERS OF BATTLE, BOTH SIDES</h2>
+  <div class="card">
+    You will meet: <b class="g">Construction Rigs</b> (builders), <b class="g">Guardians / Bions</b> (infantry),
+    <b class="g">Raider / Spider Bike</b> (fast scouts), <b class="g">Plasma Tanks</b> (line breakers),
+    <b class="g">Freighters</b> (water haulers — kill theirs, they starve), and
+    <b class="warn">Plasma / Laser Turrets</b> (don't race these with light units).
+    Your own list grows in the BUILD tab as you add tech buildings.
+  </div>
+
+  <a class="back" href="menu.html">RETURN TO WAR ROOM</a>
+  <div class="foot">FIELD EDITION — controls verified against the game source, not the box art. Part of the Bothy games shelf.</div>
+</div>
+</body>
+</html>

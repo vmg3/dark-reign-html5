@@ -79,7 +79,7 @@ function SimpleEffect(info)
 	
 	this._checkOnScreen = function()
 	{
-		if ((cell !== null) && CurrentLevel.map_cells[cell.x][cell.y].fog == 0)
+		if ((cell !== null) && !GAMECONFIG.reveal && CurrentLevel.map_cells[cell.x][cell.y].fog == 0)  // 2026-11-27 (z): EXPLORE shows effects
 			return false;
 		
 		if ((game.viewport_x > (position.x + this.info.size.x)) || 

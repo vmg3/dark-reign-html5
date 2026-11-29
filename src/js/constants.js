@@ -59,13 +59,18 @@ var VIDEO_TYPE = v.canPlayType('video/webm') ? 'webm' : 'mp4';
 
 var GAMECONFIG = {
 	playMusic: false,          // 2026-11-23: music off by default (ear-saver)
-	playVideo: true,
+	playVideo: false,
 	defaultMusicVolume: 0,
 	defaultSoundVolume: 0.2,   // SFX down to a polite level
 	edgeScroll: true,          // 2026-11-23: BAR-style edge scrolling in
 	                           // windowed mode (was debug-only before)
 	shroud: true,
-	fog: true
+	fog: true,
+
+	// 2026-11-27 (z): EXPLORE learner mode (Parker: an 8-year-old should click
+	// and see what is going on). Set by launch hash suffix '-x' in game.js.
+	reveal: false,   // whole map visible: no shroud, no fog, enemy in plain sight
+	slow: false      // game runs at half speed
 };
 
 var game;
