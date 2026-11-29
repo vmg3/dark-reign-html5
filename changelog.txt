@@ -478,4 +478,7 @@ Build 1 (14.08.2012)
   the strategy layer's orders while inflating its army counts. StrategyAI
   is the only pressure system now; git keeps the hunk.
 - CACHE-BUST: strategy.js, game.js -> ?v=20261129b. One F5 picks it all up.
+- VERIFIED (D12): scripts/test-upgrades.js — stub harness for the upgrade
+  chain: direct link, gated-link recursion to the chain root, save-up on
+  budget decline, quiet false on blocked/no-path chains. All pass.
 
