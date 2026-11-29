@@ -2156,14 +2156,6 @@ var CurrentLevel = {
 		{key: 'tree2', x: 51, y: 103},
 		{key: 'tree3', x: 52, y: 103},
 		{key: 'tree6', x: 53, y: 103},
-		{key: 'tree4', x: 58, y: 103},
-		{key: 'tree3', x: 59, y: 103},
-		{key: 'tree2', x: 60, y: 103},
-		{key: 'tree4', x: 61, y: 103},
-		{key: 'tree4', x: 65, y: 103},
-		{key: 'tree6', x: 70, y: 103},
-		{key: 'tree6', x: 71, y: 103},
-		{key: 'tree4', x: 72, y: 103},
 		{key: 'tree3', x: 2, y: 104},
 		{key: 'tree3', x: 3, y: 104},
 		{key: 'tree6', x: 37, y: 104},
@@ -2174,18 +2166,6 @@ var CurrentLevel = {
 		{key: 'tree5', x: 49, y: 104},
 		{key: 'tree5', x: 50, y: 104},
 		{key: 'tree6', x: 51, y: 104},
-		{key: 'tree4', x: 58, y: 104},
-		{key: 'tree6', x: 59, y: 104},
-		{key: 'tree2', x: 60, y: 104},
-		{key: 'tree5', x: 61, y: 104},
-		{key: 'tree3', x: 63, y: 104},
-		{key: 'tree6', x: 64, y: 104},
-		{key: 'tree4', x: 65, y: 104},
-		{key: 'tree6', x: 66, y: 104},
-		{key: 'tree2', x: 67, y: 104},
-		{key: 'tree5', x: 69, y: 104},
-		{key: 'tree4', x: 70, y: 104},
-		{key: 'tree4', x: 71, y: 104},
 		{key: 'tree3', x: 1, y: 105},
 		{key: 'tree2', x: 2, y: 105},
 		{key: 'tree3', x: 26, y: 105},
@@ -2204,17 +2184,6 @@ var CurrentLevel = {
 		{key: 'tree6', x: 48, y: 105},
 		{key: 'tree4', x: 50, y: 105},
 		{key: 'plnt3', x: 51, y: 105},
-		{key: 'tree2', x: 58, y: 105},
-		{key: 'tree2', x: 59, y: 105},
-		{key: 'tree2', x: 61, y: 105},
-		{key: 'tree4', x: 62, y: 105},
-		{key: 'tree4', x: 63, y: 105},
-		{key: 'tree5', x: 64, y: 105},
-		{key: 'tree6', x: 65, y: 105},
-		{key: 'tree3', x: 66, y: 105},
-		{key: 'tree5', x: 67, y: 105},
-		{key: 'tree3', x: 68, y: 105},
-		{key: 'tree2', x: 71, y: 105},
 		{key: 'tree3', x: 24, y: 106},
 		{key: 'tree4', x: 26, y: 106},
 		{key: 'tree6', x: 27, y: 106},
@@ -2228,14 +2197,6 @@ var CurrentLevel = {
 		{key: 'tree4', x: 48, y: 106},
 		{key: 'tree6', x: 49, y: 106},
 		{key: 'plnt2', x: 51, y: 106},
-		{key: 'tree5', x: 59, y: 106},
-		{key: 'tree3', x: 62, y: 106},
-		{key: 'tree6', x: 63, y: 106},
-		{key: 'tree4', x: 64, y: 106},
-		{key: 'tree3', x: 65, y: 106},
-		{key: 'tree6', x: 66, y: 106},
-		{key: 'tree3', x: 67, y: 106},
-		{key: 'tree5', x: 68, y: 106},
 		{key: 'tree4', x: 22, y: 107},
 		{key: 'tree6', x: 23, y: 107},
 		{key: 'tree3', x: 24, y: 107},
@@ -2244,17 +2205,6 @@ var CurrentLevel = {
 		{key: 'tree4', x: 27, y: 107},
 		{key: 'tree5', x: 28, y: 107},
 		{key: 'plnt2', x: 29, y: 107},
-		{key: 'tree6', x: 58, y: 107},
-		{key: 'tree3', x: 59, y: 107},
-		{key: 'tree5', x: 60, y: 107},
-		{key: 'tree2', x: 61, y: 107},
-		{key: 'tree4', x: 63, y: 107},
-		{key: 'plnt1', x: 64, y: 107},
-		{key: 'tree6', x: 65, y: 107},
-		{key: 'tree4', x: 66, y: 107},
-		{key: 'tree5', x: 67, y: 107},
-		{key: 'tree2', x: 68, y: 107},
-		{key: 'tree2', x: 69, y: 107},
 		{key: 'tree3', x: 21, y: 108},
 		{key: 'tree4', x: 22, y: 108},
 		{key: 'tree4', x: 23, y: 108},
@@ -2262,9 +2212,6 @@ var CurrentLevel = {
 		{key: 'tree4', x: 26, y: 108},
 		{key: 'plnt1', x: 27, y: 108},
 		{key: 'misc2', x: 43, y: 108},
-		{key: 'plnt1', x: 61, y: 108},
-		{key: 'tree3', x: 62, y: 108},
-		{key: 'tree3', x: 63, y: 108},
 		{key: 'tree4', x: 77, y: 108},
 		{key: 'tree6', x: 78, y: 108},
 		{key: 'tree2', x: 20, y: 109},
@@ -2282,7 +2229,6 @@ var CurrentLevel = {
 		{key: 'tree3', x: 20, y: 110},
 		{key: 'tree5', x: 22, y: 110},
 		{key: 'tree2', x: 23, y: 110},
-		{key: 'tree4', x: 75, y: 110},
 		{key: 'tree5', x: 76, y: 110},
 		{key: 'tree2', x: 77, y: 110},
 		{key: 'tree6', x: 78, y: 110},
@@ -2290,7 +2236,6 @@ var CurrentLevel = {
 		{key: 'tree2', x: 18, y: 111},
 		{key: 'tree6', x: 19, y: 111},
 		{key: 'tree6', x: 20, y: 111},
-		{key: 'tree3', x: 75, y: 111},
 		{key: 'tree3', x: 76, y: 111},
 		{key: 'tree4', x: 77, y: 111},
 		{key: 'tree2', x: 78, y: 111},
@@ -2299,7 +2244,6 @@ var CurrentLevel = {
 		{key: 'tree3', x: 17, y: 112},
 		{key: 'tree4', x: 19, y: 112},
 		{key: 'tree3', x: 21, y: 112},
-		{key: 'plnt1', x: 75, y: 112},
 		{key: 'tree4', x: 76, y: 112},
 		{key: 'tree6', x: 77, y: 112},
 		{key: 'tree4', x: 78, y: 112},
@@ -2329,8 +2273,6 @@ var CurrentLevel = {
 		{key: 'plnt1', x: 47, y: 115},
 		{key: 'tree5', x: 48, y: 115},
 		{key: 'tree2', x: 52, y: 115},
-		{key: 'wreck3', x: 58, y: 115},
-		{key: 'rubble3', x: 60, y: 115},
 		{key: 'tree6', x: 9, y: 116},
 		{key: 'tree4', x: 10, y: 116},
 		{key: 'tree4', x: 11, y: 116},
@@ -2348,8 +2290,6 @@ var CurrentLevel = {
 		{key: 'tree5', x: 52, y: 116},
 		{key: 'tree4', x: 53, y: 116},
 		{key: 'tree3', x: 54, y: 116},
-		{key: 'tree2', x: 62, y: 116},
-		{key: 'plnt1', x: 64, y: 116},
 		{key: 'tree6', x: 77, y: 116},
 		{key: 'tree4', x: 8, y: 117},
 		{key: 'tree2', x: 10, y: 117},
@@ -2366,17 +2306,6 @@ var CurrentLevel = {
 		{key: 'tree3', x: 50, y: 117},
 		{key: 'tree5', x: 53, y: 117},
 		{key: 'tree2', x: 55, y: 117},
-		{key: 'tree5', x: 57, y: 117},
-		{key: 'tree3', x: 63, y: 117},
-		{key: 'tree3', x: 65, y: 117},
-		{key: 'tree4', x: 66, y: 117},
-		{key: 'tree4', x: 67, y: 117},
-		{key: 'tree6', x: 68, y: 117},
-		{key: 'tree3', x: 69, y: 117},
-		{key: 'tree6', x: 70, y: 117},
-		{key: 'tree4', x: 71, y: 117},
-		{key: 'tree6', x: 72, y: 117},
-		{key: 'tree4', x: 75, y: 117},
 		{key: 'tree2', x: 76, y: 117},
 		{key: 'tree6', x: 77, y: 117},
 		{key: 'tree4', x: 7, y: 118},
@@ -2397,16 +2326,6 @@ var CurrentLevel = {
 		{key: 'tree6', x: 54, y: 118},
 		{key: 'tree5', x: 55, y: 118},
 		{key: 'tree3', x: 56, y: 118},
-		{key: 'tree5', x: 57, y: 118},
-		{key: 'tree5', x: 60, y: 118},
-		{key: 'tree5', x: 63, y: 118},
-		{key: 'tree2', x: 66, y: 118},
-		{key: 'tree6', x: 68, y: 118},
-		{key: 'tree6', x: 69, y: 118},
-		{key: 'tree3', x: 70, y: 118},
-		{key: 'tree3', x: 71, y: 118},
-		{key: 'tree6', x: 72, y: 118},
-		{key: 'tree3', x: 73, y: 118},
 		{key: 'tree5', x: 76, y: 118},
 		{key: 'tree5', x: 77, y: 118},
 		{key: 'tree6', x: 78, y: 118}
@@ -2477,24 +2396,31 @@ var CurrentLevel = {
         // PLAYER_COMPUTER1 starter base (D10 — the AI loop needs factories:
         // HQ for rigs, plant for freighters/bikes, training hall for raiders;
         // water pad for income. test1 is the sandbox; fg1 stays stock until
-        // Parker rules on campaign balance)
-        AbstractBuilding.createNew(IMHeadquarterBuilding, 61, 114, PLAYER_COMPUTER1, true);
-        AbstractBuilding.createNew(WaterLaunchPadBuilding, 68, 114, PLAYER_COMPUTER1, true);
-        AbstractBuilding.createNew(AssemblyPlantBuilding, 64, 119, PLAYER_COMPUTER1, true);
-        AbstractBuilding.createNew(TrainingFacilityBuilding, 69, 119, PLAYER_COMPUTER1, true);
+        // Parker rules on campaign balance. D11: footprints moved off the
+        // bottom edge (5x5 buildings on row 119 overran the 80x120 grid and
+        // crashed markCellsOnMap). D11b: buildings re-spaced into a cleared
+        // yard — map_elements stamp CELL_TYPE_TREE/NOWALK onto map_cells
+        // (builder.js), and the old packing + the surrounding forest sealed
+        // every factory exit, so produced units spawned into a solid box and
+        // stuck in the lab. 81 decor stamps cleared (x57-75, y103-119); two
+        // free cells between all footprints, exits on all four sides. When
+        // StrategyAI v2 builds its own buildings it must respect the same
+        // rule: no footprint without a free ring cell.)
+        AbstractBuilding.createNew(IMHeadquarterBuilding, 60, 106, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(WaterLaunchPadBuilding, 67, 106, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(AssemblyPlantBuilding, 60, 112, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(TrainingFacilityBuilding, 67, 112, PLAYER_COMPUTER1, true);
 
 
 
-		var x = AbstractUnit.createNew(GuardianUnit, 66, 25, PLAYER_COMPUTER1, true);
- 	
- 	    setInterval(() => {
-        	//AbstractUnit.createNew(PlasmaTankUnit, 62, 25, PLAYER_COMPUTER1, true);
-        	//AbstractUnit.createNew(BionUnit, 64, 25, PLAYER_COMPUTER1, true);
-        	var x = AbstractUnit.createNew(GuardianUnit, 66, 25, PLAYER_COMPUTER1, true);
-        	x.tactic.order = TACTIC_ORDER_HARASS
-        	var x = AbstractUnit.createNew(GuardianUnit, 68, 25, PLAYER_COMPUTER1, true);
-        	x.tactic.order = TACTIC_ORDER_HARASS
-        }, 30000);
+		// (D11c) z's harassment spawner retired 2026-11-29 by opencode-zai
+		// (lane boss, Parker's stomping report): every 30 s it dropped two
+		// free HARASS-ordered Guardians on the player's doorstep, forever,
+		// uncapped. StrategyAI (D10) is the pressure system now — it earns
+		// its army through the production loop instead of a cheat faucet,
+		// and the scripted tactic orders fought the strategy layer's orders
+		// while inflating its army counts. git history keeps the block if
+		// the faucet is ever wanted back (revert this hunk).
     },
     
     getAvailableUnits: function()

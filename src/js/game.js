@@ -94,7 +94,7 @@ function Game()
 		this.level = level
  		this.resources = new ResourseLoader();
 
- 		var levelUrl = './js/levels/' + this.level + '/map.js';
+ 		var levelUrl = './js/levels/' + this.level + '/map.js?v=20261129a';  // (D11): cache-bust so browsers can't replay stale level data
 		this.resources.loadScript(levelUrl, () => {
 			this.initLevel(init_finish_callback);
 		});
@@ -841,6 +841,41 @@ function Game()
 		};
 	};
 	
+	this.upgradeBuilding = function(old_obj)
+	{
+		// 2026-11-29 (D12): generalized twin of buildingUpgrade() below —
+		// no PLAYER_HUMAN hardcode, no selection dependency: takes the
+		// building as an argument so StrategyAI can upgrade its own base.
+		// The human button path stays untouched; dedupe candidate for v2.
+		var upgraded = false;
+
+		if (old_obj && old_obj.isUpgradePossible && old_obj.isUpgradePossible())
+		{
+			if (this.players[old_obj.player].haveEnoughMoney(old_obj._proto.upgrade_to.cost))
+			{
+				var new_obj, pos;
+				pos = old_obj.getCell();
+				new_obj = new old_obj._proto.upgrade_to(pos.x, pos.y, old_obj.player);
+
+				new_obj.uid = old_obj.uid;
+				new_obj.health = old_obj.health;
+				this.objects[new_obj.uid] = new_obj;
+
+				var time = (this.debug.quick_build) ? 2 : new_obj._proto.build_time;
+				ActionsHeap.add(new_obj.uid, 'construct', {
+					steps: time,
+					current: 0,
+					money: parseInt(new_obj._proto.cost / time),
+					health: Math.ceil(new_obj._proto.health_max / time)
+				});
+
+				upgraded = true;
+			}
+		}
+
+		return upgraded;
+	};
+
 	this.buildingUpgrade = function()
 	{
 		var upgraded = false;

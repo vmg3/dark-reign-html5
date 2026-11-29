@@ -99,3 +99,85 @@ D10 — StrategyAI v1: the loop is wired (2026-11-29, opencode-zai)
 - Balance rule: test1 (sandbox) got red a starter base; fg1 campaign stays
   stock until Parker rules.
 
+D11 — Errors must count: the load-freeze forensics (2026-11-29, opencode-zai)
+- Status: DONE. test1 boots again for the first time since it entered the
+  household era; Parker back in-game the same evening (Firefox).
+- Symptom history: test1 = eternal load screen; Parker's report "it hasn't
+  gone right since my fog-of-war request". Root causes were elsewhere —
+  two independent bugs stacked, plus browser cache poisoning on top:
+  1. ResourseLoader.addImage() had onload but no error counting. The jungle
+     art for fg_headquarter + fg_laser_turret was lost in the 2025-08-08
+     upstream reorg (snow variants survived), and test1's build list offers
+     both buildings -> 8 counted items never landed -> loaded(422) never
+     reached total(430) -> onComplete never fired. fg1 never noticed because
+     its build list can't build either building.
+  2. My own D10 starter base: Assembly/Training are 5x5 and I placed them on
+     map row 119 (the last row) -> markCellsOnMap indexed rows 120..123 ->
+     TypeError inside onComplete -> boot dead even with a fixed loader.
+     Found only after fix 1 unmasked it.
+  3. Parker's Firefox replayed stale cached resources.js/map.js across
+     refreshes (dynamic loads here have no cache-buster) -> re-crash on the
+     old map even after both fixes landed. Bumped ?v= on all three changed
+     files; plain F5 now suffices.
+- Decision: fix the loader, not the levels — missing art must degrade
+  (fallback, stand-in, count) instead of freezing boot. No mass rollback:
+  Parker's "go back a few iterations?" would have reverted to Nov 23 and
+  discarded D9/D10 plus these fixes to escape an already-dead bug. The EXPLORE
+  fog experiment (his actual suspect) was exonerated: two GAMECONFIG.reveal
+  gates, inert without the -x suffix; kept as opt-in learner mode.
+- Rule for the lane: every changed script gets a v= bump in the same commit;
+  loaders count their failures; heads-up that "silent stall" here means
+  "unfired callback", and the console lies by omission — instrument the
+  counter before trusting a clean error log.
+
+D11b — The sealed yard: decor IS walls (2026-11-29 evening)
+- Parker: "units getting stuck in lab again". Root: map_elements decor
+  stamps CELL_TYPE_TREE/NOWALK onto map_cells (builder.js), and the D10
+  starter base packed footprints edge-to-edge inside dense forest -> every
+  factory exit was a wall, so produced units were born into a solid box
+  (z's produce() birth-position fix worked; there were no free cells to
+  find). Fix: cleared 81 decor stamps (x57-75, y103-119), re-spaced
+  footprints with two free cells between, exits on all four sides.
+- Rule (StrategyAI v2 construction): no footprint without a free ring
+  cell; treat decor as walls — it IS walls.
+
+D11c — Two pressure systems don't stack (2026-11-29 evening)
+- z's test1 sandbox carried a setInterval dropping two free HARASS
+  Guardians at the player's doorstep every 30 s, forever, uncapped. With
+  StrategyAI live, red had two brains: the faucet inflated army counts
+  (attack triggers fired on freebies) and scripted tactic orders fought
+  strategy orders. Faucet retired; StrategyAI is the only pressure system.
+  git history keeps the hunk if the toy is ever wanted back.
+
+D12 — Gated demand must resolve, not retry (2026-11-29 evening)
+- Symptom chain from Parker: "still lab bound" -> "you need to upgrade to
+  get [units] and it won't" -> shaded rows in his own build menu.
+- Three stacked causes:
+  1. strategy v1.0 deadlock: the UCP's top deficit tier was upgrade-gated
+     (HoverFreighter requires AssemblyPlant2). decide() re-picked the same
+     locked item every tick; the adapter declined it; nothing else ever
+     happened. A polite deadlock.
+  2. can_upgrade_now is computed by InterfaceConstructManager only for
+     players whose recalcUnitAvailability runs — the AI never ran it, so
+     red's upgrade eligibility was frozen false forever.
+  3. game.buildingUpgrade() hardcodes PLAYER_HUMAN and the human's
+     selection — no path for an AI to upgrade its own base.
+- Fixes:
+  1. strategy.js _tryUpgradeFor(): walks the dependency chain one link per
+     strategy tick and RECURSES when a link is itself gated (freighter ->
+     Assembly2 needs HQ2 first: tick 1 HQ->HQ2, tick 2 Assembly->Assembly2,
+     tick 3 the freighter unshades and queues). Money through
+     EconomyAI.reserve so the army tiers feel the purchase.
+  2. tick() refreshes InterfaceConstructManager._checkUpgrade for the AI
+     player each strategy tick.
+  3. new game.upgradeBuilding(building): generalized twin of
+     buildingUpgrade() minus the human hardcode; human path untouched.
+- Rules for the lane: (a) a planner must either skip gated demand AND fund
+  the unlock, or fund the unlock instead of building — never
+  decline-and-retry the same locked door; (b) any availability flag the UI
+  computes for the human, the AI must compute for itself (the flags live
+  on shared protos in per-player arrays); (c) verify every cross-module
+  call an AI feature adds on the day it is written — one grep away from a
+  findNearestEmptyCell-class surprise.
+- v= bumps in the same batch: strategy.js, game.js -> 20261129b.
+

@@ -113,6 +113,7 @@ var StrategyAI = {
 			{
 				continue; // unpriced or unaffordable — try the next, cheaper tier
 			}
+
 			out.actions.push({ type: 'build', item: intent.item_name, qty: 1, intent: intent });
 			break; // one production decision per tick (queue caps handle the rest)
 		}
@@ -161,6 +162,7 @@ var StrategyAI = {
 		if (typeof InterfaceConstructManager !== 'undefined')
 		{
 			InterfaceConstructManager._checkArrayAvailability(this.buildables, this.player_type);
+			InterfaceConstructManager._checkUpgrade(this.player_type);  // v1.1: keep can_upgrade_now fresh for the AI
 		}
 
 		var state = this._scan();
@@ -224,10 +226,12 @@ var StrategyAI = {
 
 		// units still in the production queue count toward quotas, or the AI
 		// would re-queue the same deficit every tick until they are born
+		var buildable = {};
 		for (i = 0; i < this.buildables.length; ++i)
 		{
 			obj = this.buildables[i];
 			prices[obj.obj_name] = obj.cost;
+			buildable[obj.obj_name] = !!obj.enabled[px];  // v1.1: same source the build menu shades from
 			if (obj.producing_count > 0)
 			{
 				counts[obj.obj_name] = (counts[obj.obj_name] || 0) + obj.producing_count;
@@ -246,7 +250,8 @@ var StrategyAI = {
 			total_units: total_units,
 			base_pos: base_pos,
 			threat_pos: threat_pos,
-			prices: prices
+			prices: prices,
+			buildable: buildable
 		};
 	},
 
@@ -255,7 +260,8 @@ var StrategyAI = {
 		var proto = this._protoByName(item_name);
 		if (!proto || !proto.enabled[this.player_type])
 		{
-			return; // prereq building missing — wait for a richer base (v2)
+			this._tryUpgradeFor(proto); // v1.1: spend on unlocking instead of waiting forever
+			return;
 		}
 
 		var player = game.players[this.player_type];
@@ -271,6 +277,62 @@ var StrategyAI = {
 		}
 
 		ProducingQueue.addProduction(proto, this.player_type);
+	},
+
+	// v1.1: the UCP wants an upgrade-gated unit -> spend on the building
+	// upgrade that unlocks it. One link per strategy tick; when a link is
+	// itself gated, recurse into its prereqs (freighter -> Assembly2 needs
+	// HQ2 first: tick 1 upgrades HQ->HQ2, tick 2 Assembly->Assembly2, tick
+	// 3 the freighter itself unshades and queues). Money goes through the
+	// planner budget so the army tiers feel the purchase.
+	_tryUpgradeFor: function(proto, depth)
+	{
+		if (!proto || !proto.require_building || !this.ucp || (depth || 0) > 3)
+		{
+			return false;
+		}
+		depth = (depth || 0) + 1;
+
+		var missing = [], i, k, b;
+		for (i = 0; i < proto.require_building.length; ++i)
+		{
+			if (proto.require_building[i].count[this.player_type] == 0)
+			{
+				missing.push(proto.require_building[i]);
+			}
+		}
+
+		for (i = 0; i < missing.length; ++i)
+		{
+			for (k in game.objects)
+			{
+				b = game.objects[k];
+				if (!b || !b.is_building || b.player !== this.player_type ||
+					!b._proto || b._proto.upgrade_to !== missing[i])
+				{
+					continue;
+				}
+
+				InterfaceConstructManager._checkUpgrade(this.player_type);
+				if (!b.isUpgradePossible())
+				{
+					// this link is itself gated — chase its prereqs first
+					if (this._tryUpgradeFor(missing[i], depth))
+					{
+						return true;
+					}
+					continue;
+				}
+				if (!EconomyAI.reserve(this.ucp, 0, b._proto.upgrade_to.cost))
+				{
+					return false; // saving up for it — spend nothing else this tick
+				}
+				game.upgradeBuilding(b);
+				return true; // one build/upgrade action per tick
+			}
+		}
+
+		return false;
 	},
 
 	_executeDefend: function(pos)

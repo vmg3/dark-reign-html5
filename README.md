@@ -34,3 +34,14 @@ Need help to improve pathfinding algorithms. If you are good at this, then pleas
 MIT
 
 Dark Reign is a registered trademark of Activision.
+## Household notes (cookie-lab fork, 2026-11-29)
+
+- Serve locally: `python3 scripts/dr-relay.py` (127.0.0.1:8423, stdlib only).
+- CACHE-BUST LAW: every changed script gets its `?v=` bumped in game.html in
+  the SAME commit, or Firefox replays stale code across F5 (dynamic loads
+  via $.get+eval cache even harder than the page).
+- Decisions log: DECISIONS.md (D-numbers referenced from changelog.txt).
+- AI test harness: `node scripts/test-strategy.js` (decide() pure core).
+- EXPLORE learner mode: open `game.html#<level>-x` (full reveal + half speed).
+- The AI player (StrategyAI) computes its own availability/upgrade flags each
+  tick — if you add a gate for the human, add it for red too.

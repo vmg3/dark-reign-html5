@@ -420,3 +420,62 @@ Build 1 (14.08.2012)
   verbatim as eea3953 before this slice started (it was loose on the drive for
   two days, announced in comms as "shipped").
 
+---
+
+## 2026-11-29b — the living-room fixes (D11): a loader that survives missing art
+
+- LOAD-PROOF LOADER (src/js/resources.js): ResourseLoader.addImage() never
+  counted FAILED images, so one missing sprite deadlocked the whole load
+  screen (test1 froze at 422/430: jungle fg_headquarter + fg_laser_turret art
+  was lost in the 2025-08-08 repo reorg and never committed; the snow variants
+  exist). Now: one-shot theme fallback in BOTH directions (jungle<->snow),
+  then the miss is COUNTED as loaded and a transparent 1x1 stand-in replaces
+  the broken Image so render code never draw()s it. Any level referencing any
+  missing art now boots; leftover debugger; removed. Forensics in DECISIONS.md
+  D11.
+- test1 starter base footprints moved off map row 119 (my D10 coords put two
+  5x5 buildings needing rows up to 123 on an 80x120 map — AbstractBuilding
+  markCellsOnMap wrote into undefined cells and crashed initLevel *under* the
+  loader freeze; two independent bugs masking each other).
+- test1/objective.js now registers as game.levels["test1"] (was copy-pasted
+  as "fg1", clobbering the campaign level's objective text in the shell).
+- CACHE-BUST: ?v=20261129a on resources.js (game.html), level map.js
+  (game.js loadLevel) and objective.js (shell/menu.js getLevelInfo). Firefox
+  kept replaying stale cached files across refreshes and re-crashing on the
+  pre-fix map — this codebase's dynamic loads have no built-in buster, so
+  bump v= on every changed file, always.
+- VERIFIED: fg1 and test1 boot in headless Chrome AND headless Firefox;
+  scripts/test-strategy.js 11/11; Parker back in-game on Firefox same evening.
+- EXONERATION: the EXPLORE fog-of-war learner mode (eea3953, Parker's request,
+  z's implementation) is NOT part of the breakage — its only deltas are two
+  GAMECONFIG.reveal gates, inert without the -x URL suffix. No revert; the
+  last-known-good rollback target would have discarded D9/D10 and today's
+  fixes to escape an already-dead bug.
+
+---
+
+## 2026-11-29c — red learns to spend on unlocks (D12); yard + faucet (D11b/c)
+
+- UPGRADE BRAIN (src/js/ai/strategy.js v1.1): the UCP's wanted units sat
+  behind building upgrades (shaded rows) and the AI just re-asked for the
+  same locked item every tick — the polite deadlock. Now _executeBuild
+  hands gated demand to _tryUpgradeFor(), which walks the chain one link
+  per strategy tick and RECURSES when a link is itself gated: freighter
+  -> Adv. Assembly needs HQ2 first, so tick 1 upgrades HQ->HQ2, tick 2
+  Assembly->Assembly2, tick 3 freighters queue. Spending goes through
+  EconomyAI.reserve so the army tiers feel the purchase.
+- AI _checkUpgrade each strategy tick: red's can_upgrade_now was frozen
+  false forever — the construct manager only computed it for players whose
+  recalc ran (the human).
+- game.upgradeBuilding(building): generalized twin of buildingUpgrade()
+  (no PLAYER_HUMAN hardcode, no selection dependency). The human button
+  path is byte-for-byte untouched.
+- test1 YARD (D11b): decor stamps CELL_TYPE_TREE/NOWALK onto map cells, so
+  the packed starter base + surrounding forest sealed every factory exit
+  (units born into a solid box). Cleared 81 stamps (x57-75, y103-119),
+  re-spaced footprints with two free cells between, exits on all sides.
+- FAUCET RETIRED (D11c): z's 30 s two-free-HARASS-Guardians spawner fought
+  the strategy layer's orders while inflating its army counts. StrategyAI
+  is the only pressure system now; git keeps the hunk.
+- CACHE-BUST: strategy.js, game.js -> ?v=20261129b. One F5 picks it all up.
+

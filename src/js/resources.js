@@ -102,7 +102,6 @@ function ResourseLoader()
 	
 	this.addImage = function(key, image_path, multicolor)
 	{
-		//console.log('ResourseLoader:addImage', key, mage_path, multicolor)
 		if (!image_path) {
 			console.warn('failed add image', key);
 			return;
@@ -114,6 +113,14 @@ function ResourseLoader()
 			return;
 		
 		var img = new Image();
+
+		// 2026-11-29 (z.ai, D11): a missing image must never freeze the load
+		// screen. Theme fallback works BOTH ways (jungle <-> snow, one try),
+		// and a final failure is counted as loaded, standing in a transparent
+		// 1x1 so render code never draw()s a broken image. (test1 stalled at
+		// 422/430: jungle fg_headquarter + fg_laser_turret art was never
+		// committed; snow variants exist.)
+		var fallback_used = false;
 			
 		img.onload = function(){
 			if (multicolor)
@@ -124,11 +131,25 @@ function ResourseLoader()
 		img.onerror = function() {
 			console.warn('failed to load', img.src);
 
-			if (image_path.includes('/snow/')) {
-				image_path = image_path.replace('/snow/', '/jungle/')
-				img.src = image_path;
-				debugger;
+			var substitute = null;
+			if (!fallback_used) {
+				if (image_path.includes('/snow/'))
+					substitute = image_path.replace('/snow/', '/jungle/');
+				else if (image_path.includes('/jungle/'))
+					substitute = image_path.replace('/jungle/', '/snow/');
 			}
+
+			if (substitute) {
+				fallback_used = true;
+				image_path = substitute;
+				img.src = image_path;
+				return;  // the retry settles the count via its own onload/onerror
+			}
+
+			// Permanent miss: transparent stand-in + count, loader keeps moving.
+			self.items[skey] = new Image();
+			self.items[skey].src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+			self._counterUp();
 		};
 
 		img.src = image_path;
