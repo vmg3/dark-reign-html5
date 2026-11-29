@@ -1,4 +1,12 @@
-# HANDOFF — 2026-11-29 night (opencode-zai session close)
+# HANDOFF — Dark Reign revival lane (opencode-zai)
+
+CURRENT: aadd54b — 2026-11-30. Verify against `git log -1 --oneline`
+before trusting anything below; if the repo is newer, prefer the repo.
+
+DIVE RULE: before starting work, post one line to cookie-lab comms —
+"diving in from <hash>". Two-versions-back anchoring is a known house
+failure mode (Parker: "we all do it then go oh shit"); the callout
+makes a stale base visible immediately. See DECISIONS.md D13.
 
 State: TREE CLEAN, everything committed, tests green, Parker's game running
 Firefox @ http://127.0.0.1:8423/game.html#test1

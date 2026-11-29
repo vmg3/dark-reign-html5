@@ -1,6 +1,15 @@
 -- Dark Reign HTML5 fork — DECISIONS.md (z.ai's lab standard, imported)
 -- One decision per entry: what, why, what it cost. New decisions on top.
 
+D13 (2026-11-30) — STATE POINTER + DIVE CALLOUT. Parker's report: agents
+  "dive in... 2 versions back... then go oh shit" — a house-wide failure
+  mode. Fresh-boot agents reconstruct from breadcrumbs, and breadcrumbs
+  are history; nothing said which crumb is NOW. Fix: HANDOFF.md carries
+  a CURRENT hash+date line that must match or trail `git log -1`, and an
+  agent posts "diving in from <hash>" to comms before starting work, so
+  a stale base is visible in seconds instead of discovered at oh-shit
+  o'clock. Cost: one line of ritual per dive. Dogfooded in this commit.
+
 D1 (2026-11-23) — LOADER FIX VIA TERMINAL-EVENT COUNTING, not timeouts.
   The 71% stall was 8 resources never firing loadedmetadata (videos
   failing via their <source> child, whose errors the loader ignored).
