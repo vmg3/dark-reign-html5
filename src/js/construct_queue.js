@@ -6,9 +6,12 @@ var ProducingQueue = {
 	},
 		
 	//@todo Separate functionality by players
-	addProduction: function(obj) 
+	addProduction: function(obj, player) 
 	{
-		if (!obj.enabled[PLAYER_HUMAN])
+		// 2026-11-29 (D10): player-aware — StrategyAI queues for COMPUTER1
+		player = player || PLAYER_HUMAN;
+
+		if (!obj.enabled[player])
 		{
 			game.resources.play('cant_build');
 			return;
@@ -23,7 +26,7 @@ var ProducingQueue = {
 		if (obj.producing_count >= 11)
 			return;
 		
-		if (!game.players[PLAYER_HUMAN].haveEnoughMoney(obj.cost))
+		if (!game.players[player].haveEnoughMoney(obj.cost))
 		{
 			game.resources.play('cant_build');
 			InterfaceSoundQueue.addIfEmpty('insufficient_credits');
@@ -39,10 +42,11 @@ var ProducingQueue = {
 				obj.producing_building_id = game.objects[game.selected_objects[0]].uid;
 			}
 			else
-				obj.producing_building_id = game.findCompatibleInstance(obj.construction_building, PLAYER_HUMAN).uid;
+				obj.producing_building_id = game.findCompatibleInstance(obj.construction_building, player).uid;
 		}
 		
 		obj.producing_count++;
+		obj.producing_player = player;
 		
 		if (typeof this._queue[obj.producing_building_id] == 'undefined')
 			this._queue[obj.producing_building_id] = [];
@@ -125,10 +129,13 @@ var ProducingQueue = {
 					step = Math.min(1, obj.construction_time - obj.producing_progress);
 					money = step * (obj.cost / obj.construction_time);
 					
-					if (!game.players[PLAYER_HUMAN].haveEnoughMoney(money))
+					// 2026-11-29 (D10): charge whoever queued the unit
+					var payer = game.players[obj.producing_player || PLAYER_HUMAN];
+					
+					if (!payer.haveEnoughMoney(money))
 						continue;
 						
-					game.players[PLAYER_HUMAN].decMoney(money);
+					payer.decMoney(money);
 					obj.producing_progress += step;
 				}
 				else
@@ -145,7 +152,7 @@ var ProducingQueue = {
 		var obj, j;
 		
 		this._queue[i][0].producing_progress = 0;
-		obj = game.findCompatibleInstance(this._queue[i][0].construction_building, PLAYER_HUMAN);
+		obj = game.findCompatibleInstance(this._queue[i][0].construction_building, this._queue[i][0].producing_player || PLAYER_HUMAN);
 		if (obj !== null)
 		{
 			//transfere production queue to another building

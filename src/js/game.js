@@ -234,6 +234,10 @@ function Game()
 			$('.load-screen').hide();
 			$('.game').show();
 
+			// AI player loop (D10): red player gets a brain
+			if (this.players[PLAYER_COMPUTER1])
+				StrategyAI.init(PLAYER_COMPUTER1);
+
 			this.draw();
 
 			if (init_finish_callback) {
@@ -365,6 +369,10 @@ function Game()
 		//Proceed objects
 		for (i in this.objects)
 			this.objects[i].run();
+		
+		//Strategy AI — PLAYER_COMPUTER1's brain, self-gated to one decision
+		//per TICK_RUNS runs (D10)
+		StrategyAI.tick();
 		
 		//Move viewport
 		var move_x = this.viewport_move_x, move_y = this.viewport_move_y;

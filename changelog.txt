@@ -386,3 +386,37 @@ Build 1 (14.08.2012)
 - Caching: game.html abstract.js tags bumped to ?v=20261128a (hard-refresh or
   ?fresh=1 the page once — python http.server sends no Cache-Control).
 - Backup: /tmp/abstract.js.dr-backup (pre-fix abstract.js)
+
+## 2026-11-29a (opencode-zai, Parker: "commit WIP, then AI loop") — StrategyAI v1: the AI player loop is alive (D10)
+- THE GAP: TacticalAI/DefenseAI were event-wired but nothing DRIVES the red
+  player — ProducingQueue hardcoded PLAYER_HUMAN (2013's "//@todo Separate
+  functionality by players"), economy.js was never script-included, strategy.js
+  was an 8-line stub, and levels gave COMPUTER1 an empty build list.
+- WIRING (thin, reversible):
+  * construct_queue.js — addProduction(obj, player), production billed to
+    obj.producing_player (defaults PLAYER_HUMAN; human path unchanged)
+  * game.js — StrategyAI.init(PLAYER_COMPUTER1) at level load; StrategyAI.tick()
+    in run() (self-gates to one decision per 100 runs = 2 s game time)
+  * game.html — economy.js + strategy.js script tags (?v=20261129a)
+- STRATEGY v1 (src/js/ai/strategy.js): pure decide() core + thin adapter, per
+  the D9 doctrine. Posture machine: build_up -> attack (army >= 4 combat units,
+  idle units attack nearest enemy building) with defend-at-the-gate override
+  (enemy within 12 cells of base recalls the army). Default UCP: rig 1 ->
+  freighters 2 -> bikes/raiders 2+2 -> ratio army tier (spec-compliant: RATIO
+  only in lowest tier). Opening stipend 15000 (levels give red buildings but no
+  income pad yet; real water economy = v2).
+- QUEUE-DEFICIT GUARD: units in production count toward quotas, so the planner
+  can't re-queue the same deficit every tick until queue cap.
+- test1 only: red gets a starter base (HQ + water pad + assembly plant + training
+  facility) so the loop visibly plays. fg1 untouched — campaign balance is
+  Parker's call.
+- NODE-TESTED: scripts/test-strategy.js — 11 checks on decide() (priority order,
+  fall-through when poor, attack/defend overrides, ratio scaling, spec-violation
+  resilience, sparse-state safety). All pass. Engine adapter stays browser-only.
+- KNOWN LIMITATION (inherited): producing_count lives on the shared proto, so
+  human and AI queueing the SAME unit proto would share counters. Safe while
+  build lists don't overlap; per-player proto state = v2.
+- SAFETY-NET: same day, z's uncommitted EXPLORE + FIELD MANUAL work committed
+  verbatim as eea3953 before this slice started (it was loose on the drive for
+  two days, announced in comms as "shipped").
+

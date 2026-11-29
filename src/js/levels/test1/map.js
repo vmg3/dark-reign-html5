@@ -2474,6 +2474,16 @@ var CurrentLevel = {
         AbstractBuilding.createNew(PlasmaTurretBuilding, 63, 86, PLAYER_COMPUTER1, true);
         AbstractBuilding.createNew(PlasmaTurretBuilding, 75, 70, PLAYER_COMPUTER1, true);
 
+        // PLAYER_COMPUTER1 starter base (D10 — the AI loop needs factories:
+        // HQ for rigs, plant for freighters/bikes, training hall for raiders;
+        // water pad for income. test1 is the sandbox; fg1 stays stock until
+        // Parker rules on campaign balance)
+        AbstractBuilding.createNew(IMHeadquarterBuilding, 61, 114, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(WaterLaunchPadBuilding, 68, 114, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(AssemblyPlantBuilding, 64, 119, PLAYER_COMPUTER1, true);
+        AbstractBuilding.createNew(TrainingFacilityBuilding, 69, 119, PLAYER_COMPUTER1, true);
+
+
 
 		var x = AbstractUnit.createNew(GuardianUnit, 66, 25, PLAYER_COMPUTER1, true);
  	

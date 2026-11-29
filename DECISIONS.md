@@ -80,3 +80,22 @@ lowest tier; whether the fork's caller resolves them against paired unit
 counts or whole-army counts is a wiring decision, not a parse decision.
 Next slice: wire plan() into an actual AI player loop (strategy.js is
 still an 8-line stub).
+
+D10 — StrategyAI v1: the loop is wired (2026-11-29, opencode-zai)
+- Status: DONE (v1 scope), node-tested (scripts/test-strategy.js, 11 checks).
+- Decision: pure decide() core + thin engine adapter, per the D9 doctrine.
+  The adapter scans game state once per strategy tick (2 s game time) and
+  executes: production via the now per-player ProducingQueue, unit orders
+  via orderAttack. Postures: build_up -> attack at >= 4 combat units, with
+  a defend-at-the-gate override (enemy within 12 cells of base).
+- Rationale: the 2013 code already had per-player plumbing everywhere except
+  production billing and the build menus — generalizing those two beats
+  building a parallel AI pipeline, and keeps the human path byte-identical.
+- Deferred to v2: per-player proto state (producing_count is shared; safe
+  while build lists don't overlap), rig-driven building construction, real
+  AI water economy (harvester + pad instead of the opening stipend), and a
+  difficulty knob (Parker's EXPLORE mode is the teaching side; this is the
+  playing side).
+- Balance rule: test1 (sandbox) got red a starter base; fg1 campaign stays
+  stock until Parker rules.
+
