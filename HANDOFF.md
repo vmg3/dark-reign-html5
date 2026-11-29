@@ -54,6 +54,12 @@ Firefox @ http://127.0.0.1:8423/game.html#test1
 3. v2 AI: per-player proto state, rig-driven construction, real water
    economy, AI subscribing to the command wire, difficulty knob
 4. WT-02 doctrine presets (Deep's ledger) — Deep's lane, ask first
+5. Inspiration shelf (read-and-learn ONLY, never copy-paste — OpenRA is
+   GPL, Littlewargame is closed-source): OpenRA's AI skeleton + replay
+   format; Littlewargame product lessons — offscreen terrain caching,
+   group steering instead of per-unit A*, timed-wave AI rhythm (their
+   dumb AI satisfied players; economy + pressure beats cleverness),
+   in-browser map editor = decade-long community longevity.
 
 ## Who's who tonight
 - Parker — lane boss, plays the human side, "sunday cheap tokens"
