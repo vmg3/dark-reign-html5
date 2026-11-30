@@ -158,7 +158,7 @@
 			var leg = TOUR[tourIdx];
 			tourJet.orderMove(leg[0], leg[1], false);
 			if (tourIdx % 2 === 0) {
-				say('scout: leg ' + (tourIdx + 1) + '/' + TOUR.length +
+				say('leg ' + (tourIdx + 1) + '/' + TOUR.length +
 					' — ' + sectorName(leg[0], leg[1]) + ' (' + leg[0] + ',' + leg[1] + ')');
 			}
 		}
