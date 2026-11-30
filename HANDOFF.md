@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (opencode-zai)
 
-CURRENT: db4f100 — 2026-11-30. Verify against `git log -1 --oneline`
+CURRENT: 97ecb28 (D14) — 2026-11-30. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
