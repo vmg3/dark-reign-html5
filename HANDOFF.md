@@ -32,12 +32,12 @@ Firefox @ http://127.0.0.1:8423/game.html#test1
   curl -d '{"name":"z2","text":"!scout"}' http://127.0.0.1:8423/comms
 
 ## Known issues / open threads
-1. GROUND-VS-FLY LOCK (23:35 incident): human Cyclone engaging red's units
-   froze the game mid-fight. Tour rerouted >=14 cells from red's yard
-   (57-75 / 103-119). ROOT CAUSE NOT UNDERSTOOD — next session: repro
-   headless (spawn a Cyclone next to red units) before re-entering red's
-   airspace. Recovery if it recurs: F5 (tour state is memory-only; the
-   first-poll guard never re-runs history orders).
+1. GROUND-VS-FLY LOCK (23:35 incident): RESOLVED D15 (52ffc50, 2026-12-03,
+   opencode filling z2's seat). Root cause: combat effects live in
+   game.objects without getCell(); StrategyAI's enemy scans crashed on them,
+   killing the rAF tick (comms polling survived -> looked half-alive).
+   Repro'd headless exactly as prescribed here, fix verified live (22 attack
+   orders, zero errors, laps complete). See changelog D15. Thread CLOSED.
 2. Narrator doubles its name ("scout: scout: leg 1/9"): say() posts name
    'scout' AND the text starts with "scout: ...". Cosmetic, one-word fix.
 3. producing_count lives on the shared proto — human + AI queueing the
