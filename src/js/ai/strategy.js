@@ -221,7 +221,7 @@ var StrategyAI = {
 					combat++;
 				}
 			}
-			else if (!base_pos)
+			else if (!base_pos && obj.getCell)
 			{
 				var cell = obj.getCell();
 				base_pos = { x: cell.x, y: cell.y };
@@ -447,6 +447,10 @@ var StrategyAI = {
 				continue;
 			}
 
+			if (!obj.getCell)
+			{
+				continue;
+			}
 			var cell = obj.getCell();
 			var dx = cell.x - pos.x;
 			var dy = cell.y - pos.y;
@@ -472,7 +476,7 @@ var StrategyAI = {
 		for (var i in game.objects)
 		{
 			var obj = game.objects[i];
-			if (!obj || obj.is_building || !game.players[this.player_type].isEnemy(obj.player))
+			if (!obj || !obj.getCell || obj.is_building || !game.players[this.player_type].isEnemy(obj.player))
 			{
 				continue;
 			}

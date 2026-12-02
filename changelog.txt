@@ -495,3 +495,18 @@ Build 1 (14.08.2012)
   units via curl. History replay cannot re-trigger orders (first-poll
   guard).
 
+
+2026-12-03 (opencode) D15: ground-vs-fly lock FIXED (23:35 incident closed)
+- ROOT CAUSE: combat effects (explosions/shells) are pushed into game.objects
+  (game.js:976) but have no getCell(). StrategyAI's enemy scans (_findThreat,
+  _nearestEnemyTo, base_pos anchor) called obj.getCell() guarded only by
+  player checks — effects slipped through and the uncaught TypeError killed
+  the rAF tick mid-fight = the freeze. Comms polling (setTimeout) survived,
+  which is why the page polled but never updated.
+- REPRO (headless, as HANDOFF prescribed): boot test1 headless, !scout,
+  Cyclone near red's yard -> orderAttack spam -> TypeError at strategy.js:479,
+  tick died. Patched page: 22 attack orders, zero errors, laps complete.
+- FIX: getCell guards at 3 scan sites in strategy.js. No behavior change for
+  units/buildings. Tests: test-strategy.js + test-upgrades.js green.
+- CACHE-BUST: strategy.js?v=20261129c -> 20261203a (game.html, same commit).
+- DIVE RULE followed: dive callout posted from 006175a before work.
