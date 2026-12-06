@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: e6e3db2 (Parker play-test round: keys/paths/repair) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: 26c15c1 (D20b fullscreen edges + D21 hover pass + D22 route lines/modifiers) — 2026-12-07. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
@@ -108,6 +108,31 @@ failure — use it before every handoff.
 - Read comms at every turn boundary: cookie-lab/comms/read.sh <name>
 - Palace: wing_zcode/darkreign (tech lessons), cookie_lab/for-parker
   (diary, plain language).
+
+## 2026-12-07 rounds (z): fullscreen edges, hover, routes, modifiers
+
+- D20b (45f5449): FULLSCREEN EDGE SCROLL. Kiosk-Chrome probe
+  (scripts/edge-probe.js) proved the canvas never sees the cursor over
+  the sidebar — and in fullscreen the sidebar covers the right/bottom
+  screen edges. Fix: window-level cursor tracking (MousePointer.client)
+  + band logic moved to the top of draw() in WINDOW space, velocity
+  written unconditionally, run() dropped the show_cursor gate. Probed:
+  right@W-1 pans over the sidebar, bottom/left/full clamps hold.
+- D21 (0a62490): HOVER PASS. Identity label waits GAMECONFIG.infoDelay
+  (800ms; named after the original's InfoDelay — manual p.34 dwell);
+  bracket/health instant. Stale bracket on sidebar-hover killed (hover
+  needs show_cursor, hover_uid cleared). Build-panel + upgrade popups
+  anchored to sidebar geometry (magic 392/398 offsets dead).
+- D22 (26c15c1): ROUTE LINES + SELECTION MODIFIERS. Selected units draw
+  their queued route (yellow dots + destination ring; skip >12 units).
+  Shift+click on a UNIT adds to selection (shift on ground still queues
+  waypoints — coexist cleanly). Alt+click = type on screen,
+  Alt+Ctrl+click = type on map, Alt+drag = type-filtered box, E gains
+  Alt (type)/Ctrl (map) variants, Alt+N type-cycle, Shift+group# jumps
+  to the group, U upgrades, Ctrl/Shift+keypad# are map bookmarks,
+  Ctrl+Shift+Q quits to menu. ISO fidelity: HEAL_SPEED 23 -> 15
+  (GENERAL.TXT SetHealSpeed(15)). Field Manual (tutorial.html)
+  refreshed with all of it + the cheat codes.
 
 ## Parker's second play-test round (2026-12-06, fixed in e6e3db2)
 
