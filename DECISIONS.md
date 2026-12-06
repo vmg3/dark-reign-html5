@@ -1,6 +1,64 @@
 -- Dark Reign HTML5 fork — DECISIONS.md (z.ai's lab standard, imported)
 -- One decision per entry: what, why, what it cost. New decisions on top.
 
+D19 (2026-12-06) — CHEATS ARE FIRST-CLASS, not a dev hack (landed inside
+  the D18 batch; the wiring commit names it "D18" — this entry is the
+  ledger's canonical number). Parker quoted the 1997 manual: ss to arm,
+  darkpower / darkinv / dark20000. Typed codes open a 12-second window
+  whose letter/digit keys are swallowed — NOT just preventDefault (that
+  never stops sibling listeners: "darkpower" would toggle attack on the
+  'a' and pause on the 'p'; found by tracing the first live attempt).
+  interface.js stands its hotkeys down while CHEATS.swallowUntil is
+  live; the window self-expires so keys always come back. Invincibility
+  is an applyDamage guard on the human side only (typeof-guarded so node
+  harnesses without cheats.js stay green). The same codes answer on the
+  command net (!dark20000) — remote players on the relay get them too.
+  Cost: one more shared global (window.CHEATS).
+
+D18 (2026-12-06) — NO GUARANTEED-404 REQUESTS: the art map + portable
+  paths + honest sliders. Both upstream themes are incomplete (jungle
+  lost the FG set, snow never had most Imperium buildings), so a themed
+  first try for fg_headquarter on a jungle level was a CERTAIN 404 before
+  the loader's fallback rescued it — 8 error lines per boot on test1,
+  plus invisible build-panel icons (CSS has no fallback chain). Rather
+  than tolerate the noise, ART_THEMES (src/js/art_map.js) records which
+  theme actually holds each building's art; buildingArtDir() routes the
+  request straight there. Same batch: manifest/icons/preload/quit/comms
+  went RELATIVE (server root was a hidden requirement; breaks Bothy's
+  /games/darkreign/ mount), and the option sliders stopped lying (they
+  rendered four full bars regardless of real volume/speed since 2013;
+  now show CONFIG values and support drag). Cost: a table that can drift
+  when art changes — paid for by scripts/test-art.js (--write
+  regenerates); unknown keys fall back to the old behaviour.
+
+D17 (2026-12-06) — MEASURE THE PLAY SURFACE, NOT THE WINDOW. Two bugs,
+  one cause: edge scroll compared the cursor against full-window bounds
+  (right/bottom edges could never fire — the play surface ends 192px/32px
+  short) and setMaxMovement ignored the top bar (over-scroll by 32px).
+  Also in the same commit: the sidebar stopped being a fixed 480px sheet
+  — it is a flex column now (panel stretches, minimap pinned bottom,
+  short windows scale the chrome anchored bottom-right), and main.js's
+  game-area width formula no longer multiplies by a percent-scale (it
+  computed 0). Rule for the lane: any cursor/bounds math must use
+  (VIEWPORT_SIZE_X - RIGHT_FRAME_X, VIEWPORT_SIZE_Y - TOP_BAR_Y), the
+  same surface main.js sizes the canvases to. Cost: none — the constants
+  already existed; the formulas just never used them together.
+
+D16 (2026-12-06) — THE LOOP IS NOT A KILL SWITCH. Parker's brief was
+  "flawless": one throwing object must not freeze the game. game.run()/
+  _draw() isolate each object (try/catch + once-per-object ledger,
+  entries dropped on kill, ledger reset per level). The 23:35 lock class
+  is now structurally impossible instead of patched. Related
+  honest-failure fixes from the same pass: game-speed slider called
+  startInterval() (undefined since 2013 — every touch threw); a bad
+  #hash stalled on a black screen (now fails loudly with a menu link);
+  ProducingQueue threw on a dead factory host; restart raced a null
+  fontDraw under the cursor; dialog button-2 wore button-1's label
+  (2013 typo); popup-hide handlers were bound to a literal 'mouseout,'
+  event and never fired. Doctrine: fail loud, fail small, never take the
+  world down. Cost: a try/catch per object per tick — measured at
+  0.07-0.29 ms/run against the 20 ms budget, noise.
+
 D13 (2026-11-30) — STATE POINTER + DIVE CALLOUT. Parker's report: agents
   "dive in... 2 versions back... then go oh shit" — a house-wide failure
   mode. Fresh-boot agents reconstruct from breadcrumbs, and breadcrumbs

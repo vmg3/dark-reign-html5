@@ -1,4 +1,59 @@
 
+## 2026-12-06 (z) — D16/D17/D18: "flawless in a browser" pass (Parker's directive)
+
+Parker asked for Dark Reign running flawlessly in a browser. Hands-on
+play-test (headless Chrome CDP harness + live clicking) found and fixed:
+
+- LOOP ISOLATION (D16): game.run()/game._draw() now wrap every object in
+  try/catch with a once-per-object error ledger. One broken object costs
+  its own tick, not the whole game (the 2026-11-30 23:35 lock class is
+  structurally impossible now). Verified: 248k fast-forwarded runs
+  pre-fix (0 exceptions), full sweep + soaks post-fix (0 exceptions).
+- GAME-SPEED SLIDER: called startInterval() — undefined since 2013, so
+  EVERY touch threw an uncaught ReferenceError. Now re-arms via start().
+  Sliders also show their REAL values (was: four full bars) and drag
+  works, not just click.
+- EDGE SCROLL (D17): the 2026-11-23 unlock only ever unclipped the cursor
+  ICON — panning stayed gated behind the hidden debug checkbox. Now
+  GAMECONFIG.edgeScroll actually scrolls, edges are measured against the
+  play surface (window - top bar - sidebar; right/bottom could never fire
+  before), and setMaxMovement stops overscrolling by the top-bar height.
+- SIDEBAR LAYOUT (D17): the 2013 sheet was fixed 480px tall — dead black
+  band on tall windows, minimap clipped off-screen on short ones. Now a
+  flex column: panel stretches, minimap pinned bottom; windows shorter
+  than the chrome scale it down anchored bottom-right. Also fixes the
+  game-area width formula that multiplied by a percent-scale (computed 0)
+  and sizes #viewport/#mouseview to the real play surface.
+- ZERO 404s (D18/D18b): FG HQ + laser turret art exists ONLY as snow, so
+  jungle levels (fg1/test1) fired 8 guaranteed 404s per boot and the build
+  panel showed INVISIBLE but clickable icons. New src/js/art_map.js
+  (ART_THEMES table + buildingArtDir(), generated from the filesystem,
+  kept honest by scripts/test-art.js) sends every request straight to a
+  theme that has the art; build-panel icons resolve through the loader.
+  Menu/index no longer request the 0-byte ring video; unknown #hash fails
+  loudly into the load screen with a menu link instead of a black void.
+- PORTABILITY (D18): manifest/icons/preload links, menu quit, and all
+  command-net endpoints are RELATIVE now — server root was a hidden
+  requirement that breaks the Bothy /games/darkreign/ mount.
+- CHEAT CODES (D18, Parker request, the 1997 originals): type "ss" to
+  open a 12s cheat window (keys swallowed, self-expires, hotkeys stand
+  down via CHEATS.swallowUntil), then darkpower / darkinv / dark20000.
+  Same codes work over the command net: !darkpower / !darkinv /
+  !dark20000. Toast feedback. Invincibility shields the human side only.
+- SMALL BUT REAL: dialog button-2 showed button-1's label (2013 typo);
+  popup-hide handlers were bound to a literal 'mouseout,' event and never
+  fired; ProducingQueue threw on a dead factory host; restart raced a
+  null fontDraw when the cursor hovered the panel; menu quit was absolute.
+
+VERIFIED (Chromium headless + live in-app browser + Firefox headless):
+9/9 entries boot clean (menu, index, tutorial, fg1/imp1/test1 ± -x),
+0 console errors, 0 exceptions, 0 404s; speed slider 50->81 live; all 4
+scroll edges move the viewport; cheats +20000c/inv/power live on screen
+and over the relay wire; 900x420 keeps the minimap on screen.
+GOTCHA (lane lore, hit again): the relay sends no Cache-Control, Chrome
+heuristic-caches the HTML — same-URL navigation replays OLD script tags.
+Bust the page URL (?fresh=<ts>) when testing.
+
 ## 2026-11-27c (z) — EXPLORE learner mode (Parker's 8-year-old directive)
 - Launch suffix '-x' (game.html#fg1-x): GAMECONFIG.reveal + slow. Menu adds a
   blue EXPLORE word next to LAUNCH on the mission-brief screen and on the

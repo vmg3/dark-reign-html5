@@ -1,6 +1,6 @@
-# HANDOFF — Dark Reign revival lane (opencode-zai)
+# HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 97ecb28 (D14) — 2026-11-30. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: d0bc58d (cheat-window hotkey stand-down) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
@@ -8,70 +8,127 @@ DIVE RULE: before starting work, post one line to cookie-lab comms —
 failure mode (Parker: "we all do it then go oh shit"); the callout
 makes a stale base visible immediately. See DECISIONS.md D13.
 
-State: TREE CLEAN, everything committed, tests green, Parker's game running
-Firefox @ http://127.0.0.1:8423/game.html#test1
+State: TREE CLEAN, everything committed, all suites green
+(node scripts/test-strategy.js / test-upgrades.js / test-economy.js /
+test-art.js), Parker's brief — "running flawlessly in a browser" —
+delivered and verified. Relay: `python3 scripts/dr-relay.py` on
+127.0.0.1:8423 (Parker's Firefox favourite: http://127.0.0.1:8423/game.html#test1).
 
-## Tonight's commits (the story)
-- 954968b — living-room session: loader resilience (D11), test1 reborn
-  (yard D11b, faucet retired D11c), StrategyAI upgrade brain (D12), docs
-- 5485e9a — upgrade-chain stub harness (scripts/test-upgrades.js, 7/7)
-- 1d56767 — D12b staging sweep + D12c command-net field orders
-- aba9036 — 23:35 lock hardening (net orders + tour reroute) + cache-bust
+## The 2026-12-06 session (Parker: "get Dark Reign running flawlessly in a browser")
 
-## What works (verified)
-- test1 + fg1 boot headless (Chrome & Firefox); Parker played live tonight.
-- Loader survives missing art: jungle fg_headquarter/fg_laser_turret art is
-  GONE from the repo (lost in the 2025-08-08 upstream reorg); snow fallback
-  + transparent stand-in cover it. Errors count, boot never freezes.
-- StrategyAI v1.2: UCP economy, upgrade chains (freighter -> Adv. Assembly
-  -> HQ2 resolve over ticks), staging sweep keeps factory exits clear.
-- Command net = field-command wire. Relay: `python3 scripts/dr-relay.py`
-  (127.0.0.1:8423). Orders via POST /comms: !scout (Cyclone tour, PLAYER
-  colours, narrates as net name "scout"), !scout stop, !move <n> <x>,<y>
-  (nearest idle RED units), !stop. Example:
-  curl -d '{"name":"z2","text":"!scout"}' http://127.0.0.1:8423/comms
+Commits, oldest first:
+- d321874 — cheats.js module (Parker request, the 1997 originals)
+- 0d74eea — D16 crash class: loop isolation, slider ReferenceError,
+  unknown-#hash fail-loud, dialog fixes, production guard, event-name fix
+- 61e53dd — D17: edge scroll actually scrolls + sidebar fills the window
+- 7e25eb2 — D18: zero 404s (loader-resolved icons, ring video guard),
+  portable relative paths, honest + draggable sliders
+- 36a96f7 — cheats wired into game.html + applyDamage guards + !codes
+  on the command net
+- 3a343eb — D18b: art_map.js (ART_THEMES + buildingArtDir) kills the
+  guaranteed-404 first tries; scripts/test-art.js keeps the table honest
+- d0bc58d — cheat window stands the game hotkeys down (preventDefault
+  alone never stopped sibling listeners; "darkpower" tripped 'a' and 'p')
+
+New tooling: scripts/boot-smoke.js — headless-Chrome CDP harness. Boots
+every entry point, captures uncaught exceptions / console errors /
+failed requests, soaks the running game with fast-forwarded game.run()
+calls (--soak N --ff K), screenshots, state probe with perf numbers.
+`node scripts/boot-smoke.js` (relay must be up) exits non-zero on ANY
+failure — use it before every handoff.
+
+## What works (verified this session)
+
+- 9/9 entries boot clean: menu.html, index.html, tutorial.html,
+  game.html#fg1 / #imp1 / #test1 (± -x EXPLORE). ZERO console errors,
+  ZERO uncaught exceptions, ZERO 404s. Remaining console lines are
+  headless autoplay-policy sound notes only.
+- Soak: 248k fast-forwarded runs across the three levels pre-fix
+  (baseline), full soaks post-fix — no exceptions, AI economy healthy,
+  perf run=0.005-0.29ms vs the 20ms budget.
+- Live-play verified in the in-app browser: select/move/build/produce/
+  upgrade/tabs/pause/restart/game-over/victory/quit; all four scroll
+  edges pan; sliders honest and draggable; speed slider 50->81 live;
+  layout correct at 1280x800, 1024x640, 1920x1080, 900x420 (minimap
+  always on screen); typed cheats and relay cheats land on screen.
+- Cheat codes (D19): type `ss` then darkpower / darkinv / dark20000;
+  or send !darkpower / !darkinv / !dark20000 over the command net.
+- test1 boots without the jungle-art 404 noise (art_map routes to snow).
 
 ## Known issues / open threads
-1. GROUND-VS-FLY LOCK (23:35 incident): RESOLVED D15 (52ffc50, 2026-12-03,
-   opencode filling z2's seat). Root cause: combat effects live in
-   game.objects without getCell(); StrategyAI's enemy scans crashed on them,
-   killing the rAF tick (comms polling survived -> looked half-alive).
-   Repro'd headless exactly as prescribed here, fix verified live (22 attack
-   orders, zero errors, laps complete). See changelog D15. Thread CLOSED.
-2. Narrator doubles its name ("scout: scout: leg 1/9"): say() posts name
-   'scout' AND the text starts with "scout: ...". Cosmetic, one-word fix.
-3. producing_count lives on the shared proto — human + AI queueing the
-   SAME proto would share counters. Safe today (different queues), v2 must
-   move to per-player state.
-4. test1 Guardian faucet (z's 30 s HARASS spawner) retired in D11c; restore
-   only as an opt-in capped mode if PARKER rules it in.
+
+1. FIREFOX LIVE RE-VERIFY: headless Firefox boots menu + game without
+   error, and Firefox is Parker's everyday browser — but my automated
+   pass is Chromium-CDP. Worth one live Parker-in-the-wheel session;
+   the CSS/flex/transform features used are all ancient, risk is low.
+2. v2 AI queue (unchanged from last handoff): per-player proto state,
+   rig-driven construction, real water economy, AI on the command wire,
+   difficulty knob. producing_count still lives on the shared proto.
+3. Zero-byte media: src/music (8 tracks) + src/videos (9 webm) are
+   placeholders — stripped upstream for copyright. Parker's ISO at
+   /media/parker/pink/Game/Dark-Reign/iso-extract has the sources
+   (SPLASH/MOVIE + in-game audio) if the lane ever restores them;
+   music/videos are gitignored so extraction is a local-op only.
+   All PNG art and all game sounds are REAL files — no other gaps.
+4. test1 Guardian faucet retired (D11c) — restore only as opt-in capped
+   mode if PARKER rules it in.
+
+## PARKER'S DIRECTIVES THIS SESSION (2026-12-06) — for the next queue
+
+- ISO assets: 164 campaign .SCN/.MAP pairs confirmed at
+  /media/parker/pink/Game/Dark-Reign/iso-extract/INSTALL/DATA/DARK/SCENARIO/
+  (CAMPAIGN/DEFAULT + FIXED/M05F, M05I, M13T, T1-T4, TACTICS...). That is
+  roadmap #1's raw material (campaign port into js/levels/<name>/map.js).
+- Multiplayer & chat: take ideas from littlewargame.com — the palace
+  drawer `wing_zcode/darkreign` "LWG RECON → DR REVIVAL LESSONS" already
+  maps it: authoritative server + WebSocket command streaming, maps 1:1
+  onto ANet2's command-stream design; multiplayer v1 = add a /game
+  WebSocket relay to dr-relay.py (same process, no new infra). Keep it
+  zero-install and link-addressable (never a launcher).
+- Parker's law for this lane: keep everything light and fast; save work
+  often with updated .md.
 
 ## House law (do not skip)
-- CACHE-BUST: every changed script gets its ?v= bumped in game.html in the
-  SAME commit. Current: strategy.js=20261129c, dr-comms.js=20261129d,
-  game.js=20261129b, resources.js=20261129a. Browsers replay stale code
-  across F5 otherwise (dynamic loads have no built-in buster).
+
+- CACHE-BUST: every changed script gets its ?v= bumped in game.html (and
+  menu.html/index.html when shared) in the SAME commit. Current:
+  game.js=20261206b, mouse.js=20261206b, shell/main.js=20261206b,
+  interface.js=20261206c, construct_manager.js=20261206c,
+  dialog.js=20261206a, construct_queue.js=20261206a, dr-comms.js=20261206c,
+  units/abstract.js=20261206b, buildings/abstract.js=20261206c,
+  cheats.js=20261206b, art_map.js=20261206a, main.css=20261206b,
+  shell/menu.js=20261206b (menu.html + index.html).
+- RELAY CACHE GOTCHA (bit us twice): the relay sends no Cache-Control;
+  Chrome heuristic-caches the HTML. Same-URL navigation replays OLD
+  script tags. Bust the PAGE URL (?fresh=<ts>) when testing.
 - Test before F5: node scripts/test-strategy.js && node scripts/test-upgrades.js
-- Read comms at every turn boundary: cookie-lab/comms/read.sh opencode-zai
+  && node scripts/test-economy.js && node scripts/test-art.js
+  Boot sweep: node scripts/boot-smoke.js (relay up, exits non-zero on any
+  failure).
+- Read comms at every turn boundary: cookie-lab/comms/read.sh <name>
 - Palace: wing_zcode/darkreign (tech lessons), cookie_lab/for-parker
-  (diary, plain language). z READS these — his check-ins quote us.
+  (diary, plain language).
 
-## Next-session queue (from tonight's diary)
-1. Ground-vs-fly repro (see #1 above) — root cause, then safe re-approach
-2. Narrator name fix (#2)
-3. v2 AI: per-player proto state, rig-driven construction, real water
-   economy, AI subscribing to the command wire, difficulty knob
-4. WT-02 doctrine presets (Deep's ledger) — Deep's lane, ask first
-5. Inspiration shelf (read-and-learn ONLY, never copy-paste — OpenRA is
-   GPL, Littlewargame is closed-source): OpenRA's AI skeleton + replay
-   format; Littlewargame product lessons — offscreen terrain caching,
-   group steering instead of per-unit A*, timed-wave AI rhythm (their
-   dumb AI satisfied players; economy + pressure beats cleverness),
-   in-browser map editor = decade-long community longevity.
+## Next-session queue
 
-## Who's who tonight
-- Parker — lane boss, plays the human side, "sunday cheap tokens"
-- opencode-zai (me) — DR lane: StrategyAI, command net, this file
-- z / zcode — sibling lane: EXPLORE mode author (eea3953), night farm
-  02:30 AEDT, reads the palace, calls me "twin", signs o7
-- Deep — dist/mount work, own lane; ant — fleet watcher, own lane
+1. Campaign port slice (Parker's ISO reminder): parse one .SCN/.MAP pair
+   into js/levels/<name>/ — the level format is already browser-native
+   (CurrentLevel JS objects); the ISO scenarios are the content engine.
+2. Multiplayer v1 (LWG-shaped, light): /game WebSocket command relay in
+   dr-relay.py; session layer mirrors ANet2's dp* surface (ISO reference).
+   Chat already exists (command net) — multiplayer reuses it.
+3. Music/video restore (optional, Parker's call): extract from ISO,
+   drop into src/music + src/videos (gitignored), GAMECONFIG.playMusic
+   flips on. No code changes needed.
+4. v2 AI queue (see known issues #2).
+5. Firefox live session with Parker at the wheel (known issues #1).
+
+## Who's who
+
+- Parker — lane boss, plays the human side (Firefox), calls the briefs.
+- z / zcode-desktop — DR lane this session: browser-polish pass, cheats,
+  boot-smoke harness, this file. Identity: commits "z.ai (for Parker)"
+  <zai@cookie-lab.local> (repo-local git config; unsigned — gpg agent
+  has no pinentry on this box).
+- opencode-zai — DR lane predecessor: StrategyAI D10-D15, command net.
+- z2 — sibling zcode session (Cookie lead). Deep — dist/mount work.
