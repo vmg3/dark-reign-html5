@@ -150,18 +150,32 @@ var MousePointer = {
 			{
 				var win_w = window.innerWidth, win_h = window.innerHeight;
 				var ae = document.activeElement;
+				var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+				var inBandX = this.client.x < PANNING_FIELD_SIZE || this.client.x > win_w - PANNING_FIELD_SIZE;
+				var inBandY = this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE || this.client.y > win_h - PANNING_FIELD_SIZE;
 
-				if (!ae || (ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA'))
+				// 2026-12-07 (Parker: "tricky ... and still be able to access
+				// both bars"): the right band overlaps the sidebar's build
+				// cells + meters, the bottom band overlaps the minimap. Edge
+				// panning YIELDS to interactive UI — dead panel art at the
+				// edges still pans, anything clickable doesn't.
+				if (!typing && (inBandX || inBandY))
 				{
-					if (this.client.x < PANNING_FIELD_SIZE)
-						move_x = -1;
-					else if (this.client.x > win_w - PANNING_FIELD_SIZE)
-						move_x = 1;
+					var hitEl = document.elementFromPoint(this.client.x, this.client.y);
+					var interactive = hitEl && hitEl.closest &&
+						hitEl.closest('.unit-image, .box, .tab, .ext-buttons, .top-panel, .map, .bottom-right, .resources, .scrolls, #minimap_viewport, #minimap_objects, input, textarea, button, a, .dk-button, .dk-checkbox, .dk-order-chk');
+					if (!interactive)
+					{
+						if (this.client.x < PANNING_FIELD_SIZE)
+							move_x = -1;
+						else if (this.client.x > win_w - PANNING_FIELD_SIZE)
+							move_x = 1;
 
-					if (this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE)
-						move_y = -1;
-					else if (this.client.y > win_h - PANNING_FIELD_SIZE)
-						move_y = 1;
+						if (this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE)
+							move_y = -1;
+						else if (this.client.y > win_h - PANNING_FIELD_SIZE)
+							move_y = 1;
+					}
 				}
 			}
 
