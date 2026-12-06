@@ -151,7 +151,7 @@ var MousePointer = {
 				var win_w = window.innerWidth, win_h = window.innerHeight;
 				var ae = document.activeElement;
 				var typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
-				var inBandX = this.client.x < PANNING_FIELD_SIZE || this.client.x > win_w - PANNING_FIELD_SIZE;
+				var inBandX = this.client.x < PANNING_FIELD_SIZE || this.client.x > win_w - PANNING_FIELD_RIGHT;
 				var inBandY = this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE || this.client.y > win_h - PANNING_FIELD_SIZE;
 
 				// 2026-12-07 (Parker: "tricky ... and still be able to access
@@ -168,7 +168,7 @@ var MousePointer = {
 					{
 						if (this.client.x < PANNING_FIELD_SIZE)
 							move_x = -1;
-						else if (this.client.x > win_w - PANNING_FIELD_SIZE)
+						else if (this.client.x > win_w - PANNING_FIELD_RIGHT)
 							move_x = 1;
 
 						if (this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE)

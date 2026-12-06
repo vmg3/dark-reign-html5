@@ -14,6 +14,13 @@ var VIEWPORT_SIZE_Y = 480;
 
 var PANNING_FIELD_SIZE = 30;
 
+// 2026-12-07 (z, D20b): the RIGHT screen edge sits over the sidebar, and
+// most of that strip yields to interactive UI (build cells, meters) — so
+// a 30px band left almost nothing pannable (Parker: "band may be a little
+// narrow on the right"). The right band is deeper; the yield rule keeps
+// every clickable thing usable. Tunable: bump it if you want more reach.
+var PANNING_FIELD_RIGHT = 48;
+
 var RUNS_PER_SECOND = 50;
 var ANIMATION_SPEED = 50; //mspf
 

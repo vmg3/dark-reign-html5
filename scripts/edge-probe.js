@@ -122,6 +122,12 @@ async function main() {
 	const vp = () => evalp('[game.viewport_x, game.viewport_y]');
 
 	async function probeEdge(name, x, y) {
+		// park the viewport so the edge being probed has room to move
+		// (a view already clamped at that edge reads as "no pan" wrongly)
+		if (name.indexOf('right') === 0) await evalp('game.moveViewport(0, game.viewport_y / CELL_SIZE, false)');
+		if (name.indexOf('left') === 0) await evalp('game.moveViewport(MousePointer.max_movement.x / CELL_SIZE, game.viewport_y / CELL_SIZE, false)');
+		if (name.indexOf('top') === 0) await evalp('game.moveViewport(game.viewport_x / CELL_SIZE, MousePointer.max_movement.y / CELL_SIZE, false)');
+		if (name.indexOf('bottom') === 0) await evalp('game.moveViewport(game.viewport_x / CELL_SIZE, 0, false)');
 		await move(Math.round(W / 2), Math.round(H / 2));   // neutral
 		await sleep(400);
 		const v0 = await vp();
@@ -149,6 +155,7 @@ async function main() {
 		['right@W-1(map x< W-192)', Math.min(W - 1, geom.play[0] - 5), Math.round(H / 2)],
 		['right@W-1 over build cell', W - 1, 140],
 		['right@W-1 over panel art', W - 1, Math.round(H / 2)],
+		['right@W-40 over panel art', W - 40, Math.round(H / 2)],
 		['right@W-31 over build cell', W - 31, 140],
 		['bottom@H-1 over minimap', Math.round(W / 2) + 150, H - 1],
 		['bottom@H-1 over map', Math.round(W / 3), H - 1],
