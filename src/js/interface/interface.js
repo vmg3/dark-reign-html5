@@ -394,6 +394,17 @@ var InterfaceGUI = {
 		});
 
 		$(document).keydown(function(event) {
+			// 2026-12-06 (z, D18): a cheat window is open (js/cheats.js) —
+			// letters and digits belong to the code buffer ("darkpower" would
+			// otherwise toggle attack mode on the 'a' and pause on the 'p').
+			// ESC/arrows still pass. The window self-expires (12 s).
+			if (typeof CHEATS !== 'undefined' && CHEATS.swallowUntil > Date.now())
+			{
+				var k = event.which;
+				if ((k >= 48 && k <= 57) || (k >= 65 && k <= 90))
+					return;
+			}
+
 			var prevent = true;
 			switch (event.which)
 			{

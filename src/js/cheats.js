@@ -17,7 +17,12 @@
 	var ACTIVE_UNTIL = 0;
 	var TOAST = null, TOAST_TIMER = null;
 
-	window.CHEATS = { invincible: false };   // consulted by applyDamage guards
+	window.CHEATS = {
+		invincible: false,
+		// interface.js consults this: while a cheat window is open, letter
+		// and digit hotkeys stand down so codes never trip them.
+		swallowUntil: 0
+	};
 
 	function flash(text, colour) {
 		if (!TOAST) {
@@ -76,6 +81,7 @@
 			BUF = (BUF + ch).slice(-2);
 			if (BUF === 'ss') {
 				ACTIVE_UNTIL = now + 12000;
+				window.CHEATS.swallowUntil = ACTIVE_UNTIL;
 				BUF = '';
 				flash('CHEAT MODE ON (12s)', '#7fff5f');
 				ev.preventDefault();
@@ -86,6 +92,7 @@
 		// Cheat window open: swallow letters/digits, collect the buffer.
 		if (/[a-z0-9]/.test(ch)) {
 			ev.preventDefault();
+			window.CHEATS.swallowUntil = Math.max(window.CHEATS.swallowUntil, now + 3000);
 			BUF += ch;
 			if (BUF.length > 12) BUF = BUF.slice(-12);
 			if (BUF.slice(-9) === 'darkpower')  { fullPower();  BUF = ''; }
