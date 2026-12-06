@@ -2369,6 +2369,12 @@ var CurrentLevel = {
         AbstractBuilding.createNew(TrainingFacilityBuilding, 48, 3, PLAYER_HUMAN, true);
         AbstractBuilding.createNew(AssemblyPlantBuilding, 42, 1, PLAYER_HUMAN, true);
         AbstractBuilding.createNew(PlasmaTurretBuilding, 66, 11, PLAYER_HUMAN, true);
+        // 2026-12-06 (Parker: "repair has issues"): the sandbox now carries
+        // the two support buildings so unit repair/healing is actually
+        // playable (manual pp.44-45) — no other level has either one, which
+        // made the R key and damage-tolerance auto-seek dead letters.
+        AbstractBuilding.createNew(RepairStationBuilding, 62, 6, PLAYER_HUMAN, true);
+        AbstractBuilding.createNew(FieldHospitalBuilding, 53, 5, PLAYER_HUMAN, true);
         AbstractBuilding.createNew(VerticalBridgeBuilding, 61, 12, PLAYER_NEUTRAL, true);
         AbstractBuilding.createNew(VerticalBridgeBuilding, 61, 15, PLAYER_NEUTRAL, true);
         AbstractBuilding.createNew(VerticalBridgeBuilding, 61, 18, PLAYER_NEUTRAL, true);

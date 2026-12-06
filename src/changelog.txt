@@ -1,4 +1,35 @@
 
+## 2026-12-06c (z) — Parker play-test round ("paths and repair... movement keys die after a while")
+
+Three live reports, three root causes:
+
+- KEYS DIE AFTER A WHILE: the command-net chat input kept FOCUS after
+  sending, so every keypress went into the chat, not the game. Now the
+  input blurs on send and on `~`-close. Second layer: edge-scroll mouse
+  bands OVERRODE the arrow keys whenever the cursor sat within 30px of a
+  play-surface edge (or clamped at the map border) — keys take priority
+  now, and hitting a scroll clamp kills the stuck velocity.
+- PATHS: Shift + left-click APPENDS a waypoint to the selected unit's
+  route (manual pp.50-51, basic waypoints) — orderMove/_move gained a
+  queue mode that keeps the whole route and paths the new leg from its
+  last cell (the old _move truncated to the next cell, which is
+  re-order semantics, not queueing). Verified live: 24-cell route, shift
+  click adds leg 2, path ends at the queued point. Advanced Paths menu
+  (patrol/looping/save) stays on the roadmap.
+- REPAIR: the 2013 port only handled Sell/Repair in the RIGHT-click
+  switch — the manual (p.41) says LEFT-click the building, and a left
+  click just re-selected it. Both states now run in the single-click
+  path. ALSO: no level had a Repair Station or Field Hospital, so unit
+  repair/heal (R key, damage-tolerance auto-seek) was dead everywhere —
+  the test1 sandbox now carries both (footprints probe-verified clear).
+  Verified live: left-click repair climbs hp at 15/s and bills 12 cr/s;
+  damaged unit + R walks to the station (go_heal, target = station).
+
+Cache-busts: game.js/mouse.js/units-abstract -> 20261206c (mouse ->
+20261206d after the repair fix, units -> 20261206d), interface ->
+20261206e, dr-comms -> 20261206d, construct_queue -> 20261206b, test1
+map -> 20261206c. Suites green; boot smoke 3/3.
+
 ## 2026-12-06b (z) — manual fidelity pass (Parker: "there is a manual, it says how everything is meant to work")
 
 Dark_Reign_Manual.pdf (111 pp, at the repo parent dir) read cover to

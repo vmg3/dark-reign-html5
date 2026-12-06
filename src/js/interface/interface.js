@@ -273,11 +273,11 @@ var InterfaceGUI = {
 			}
 		});
 		$('#mouseview').on('mouseup touchend', function(event){
-			if (event.button == 0 || 
+			if (event.button == 0 ||
 				(event.touches && event.touches.length <= 1)
 			) {
 				MousePointer.getEventPosition(event, this)
-				MousePointer.selectionStop();
+				MousePointer.selectionStop(event.shiftKey);
 			}
 		});
 		$('#mouseview').on('mouseout pointerleave pointerout touchcancel', function(){

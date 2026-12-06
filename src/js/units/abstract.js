@@ -165,13 +165,17 @@ function AbstractUnit(pos_x, pos_y, player)
 		this.damage_animator.animate(this.uid, this._proto.health_explosions[state]);
 	};
 	
-	this.orderMove = function(x, y, play_sound)
+	this.orderMove = function(x, y, play_sound, queue)
 	{
-		this.action = {type: ''};
-		
-		this._move(x, y);
-		
-		if (this.move_path.length>0 && play_sound)
+		// 2026-12-06 (Parker: "paths"): Shift + click APPENDS a waypoint to
+		// the current route — manual pp.50-51, basic waypoints. Without
+		// shift the order replaces, exactly as before.
+		if (!queue)
+			this.action = {type: ''};
+
+		this._move(x, y, queue);
+
+		if (this.move_path.length>0 && play_sound && !queue)
 			this._playSound(this._proto.response_sounds);
 	};
 	
@@ -296,18 +300,34 @@ function AbstractUnit(pos_x, pos_y, player)
 		return ret;
 	};
 	
-	this._move = function(x, y) 
+	this._move = function(x, y, queue)
 	{
 		var pos, need_move = false, tmp_path;
-		
+
 		if (typeof y === 'undefined')
 		{
 			y = x.y;
 			x = x.x;
 		}
-		
+
 		if (this.move_path.length != 0)
 		{
+			// 2026-12-06 (Parker: "paths"): Shift + click APPENDS a waypoint.
+			// The old code truncated the route to the NEXT cell and
+			// recomputed (fine for re-ordering mid-walk, useless for
+			// queueing). Queue mode keeps the whole route and paths the new
+			// leg from its last cell (manual pp.50-51, basic waypoints).
+			if (queue)
+			{
+				var last = this.move_path[this.move_path.length - 1];
+				tmp_path = PathFinder.findPath(last.x, last.y, x, y, this._proto.move_mode, false);
+				if (tmp_path.length > 0)
+				{
+					this.move_path = this.move_path.concat(tmp_path);
+					this.state = UNIT_STATE_MOVE;
+				}
+				return;
+			}
 			this.move_path = this.move_path.slice(0, 1);
 			pos = this.move_path[0];
 		}
@@ -316,12 +336,12 @@ function AbstractUnit(pos_x, pos_y, player)
 			pos = this.getCell();
 			need_move = true;
 		}
-		
+
 		tmp_path = PathFinder.findPath(pos.x, pos.y, x, y, this._proto.move_mode, false);
-		
+
 		this.move_path = this.move_path.concat(tmp_path);
 		this.state = UNIT_STATE_MOVE;
-		
+
 		if (need_move && this.move_path.length>0)
 			this._moveToNextCell();
 	};

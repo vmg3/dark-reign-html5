@@ -46,6 +46,11 @@
 			if (ev.key === 'Enter' && INPUT.value.trim()) {
 				send(INPUT.value.trim());
 				INPUT.value = '';
+				// 2026-12-06 (Parker play-test: "movement keys die after a
+				// while"): focus used to stay in this box after sending, so
+				// every keypress kept going into the chat instead of the
+				// game. Hand focus straight back to the map.
+				INPUT.blur();
 			}
 		});
 
@@ -59,6 +64,7 @@
 				ev.preventDefault();
 				WRAP.style.display = (WRAP.style.display === 'none') ? 'block' : 'none';
 				if (WRAP.style.display !== 'none') INPUT.focus();
+				else INPUT.blur();
 			}
 		});
 	}

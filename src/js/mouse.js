@@ -204,13 +204,19 @@ var MousePointer = {
 					game.viewport_move_mouse_x = move_x;
 					game.viewport_move_mouse_y = move_y;
 					
-					//check if can move
-					if (move_x != 0)
-						if ((move_x==-1 && game.viewport_x<=0) || (move_x==1 && game.viewport_x>=this.max_movement.x))
-							move_x = 0;
-					if (move_y != 0)
-						if ((move_y==-1 && game.viewport_y<=0) || (move_y==1 && game.viewport_y>=this.max_movement.y))
-							move_y = 0;
+					//check if can move — and kill the persistent velocity at
+					//the clamp (Parker play-test: a stuck ±1 here used to
+					//override the arrow keys even after leaving the band)
+					if (move_x != 0 && ((move_x==-1 && game.viewport_x<=0) || (move_x==1 && game.viewport_x>=this.max_movement.x)))
+					{
+						move_x = 0;
+						game.viewport_move_mouse_x = 0;
+					}
+					if (move_y != 0 && ((move_y==-1 && game.viewport_y<=0) || (move_y==1 && game.viewport_y>=this.max_movement.y)))
+					{
+						move_y = 0;
+						game.viewport_move_mouse_y = 0;
+					}
 					
 					//Draw move pointer
 					if (move_x==0 && move_y==0)
@@ -396,7 +402,7 @@ var MousePointer = {
 		}
 	},
 		
-	selectionStop: function()
+	selectionStop: function(shift_key)
 	{
 		var pos = this.getCellPosition(), unitid;
 		
@@ -404,6 +410,24 @@ var MousePointer = {
 		
 		if (!MapCell.isCorrectCord(pos.x, pos.y))
 			return;
+		
+		// 2026-12-06 (Parker play-test: "repair has issues"): the manual
+		// (p.41) is explicit — pick the Sell / Repair button and LEFT-click
+		// the building. The 2013 port only handled these states in the
+		// RIGHT-click switch, so a left click just re-selected the target.
+		// Handle the tool states here, before any selection logic, and eat
+		// the click so sell/repair never doubles as select.
+		switch (game.action_state)
+		{
+			case ACTION_STATE_SELL:
+				if (CurrentLevel.map_cells[pos.x][pos.y].building != -1)
+					game.objects[CurrentLevel.map_cells[pos.x][pos.y].building].sell();
+				return;
+			case ACTION_STATE_REPAIR:
+				if (CurrentLevel.map_cells[pos.x][pos.y].building != -1)
+					game.objects[CurrentLevel.map_cells[pos.x][pos.y].building].repair();
+				return;
+		}
 		
 		switch (game.action_state)
 		{
@@ -426,7 +450,8 @@ var MousePointer = {
 								!game.selected_info.is_building && 
 								CurrentLevel.map_cells[pos.x][pos.y].type==CELL_TYPE_EMPTY)
 							{
-								game.moveSelectedUnits(pos);
+								// 2026-12-06: shift queues a waypoint here too
+								game.moveSelectedUnits(pos, shift_key);
 								return;
 							}
 							
@@ -540,8 +565,9 @@ var MousePointer = {
 						}
 					}
 					
-					//Move or select unit
-					game.onClick('left');
+					//Move or select unit — 2026-12-06: shift = queue a
+					//waypoint instead of replacing the route (manual pp.50-51)
+					game.onClick('left', shift_key);
 				}
 				else
 				{

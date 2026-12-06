@@ -94,7 +94,7 @@ function Game()
 		this.level = level
  		this.resources = new ResourseLoader();
 
- 		var levelUrl = './js/levels/' + this.level + '/map.js?v=20261129a';  // (D11): cache-bust so browsers can't replay stale level data
+ 		var levelUrl = './js/levels/' + this.level + '/map.js?v=20261206c';  // (D11): cache-bust so browsers can't replay stale level data
 
 		var self = this;
 		$('#bad_level_msg').hide();
@@ -429,7 +429,11 @@ function Game()
 		// unclipped the CURSOR ICON — the actual panning stayed gated behind
 		// the hidden debug checkbox, so GAMECONFIG.edgeScroll never scrolled
 		// at all. Honor the config flag here.
-		if ((this.debug.mouse_panning || GAMECONFIG.edgeScroll) && MousePointer.show_cursor)
+		// 2026-12-06 (Parker play-test: "movement keys die"): the mouse edge
+		// bands used to OVERRIDE the keys — park the cursor within 30px of
+		// an edge (or clamped at the map border) and the arrow keys went
+		// dead. Keys first; edge-scroll only applies while keys are idle.
+		if ((this.debug.mouse_panning || GAMECONFIG.edgeScroll) && MousePointer.show_cursor && move_x == 0 && move_y == 0)
 		{
 			if (this.viewport_move_mouse_x != 0)
 				move_x = this.viewport_move_mouse_x;
@@ -698,7 +702,7 @@ function Game()
 		this.moveViewport(realx, realy, false);
 	};
 	
-	this.onClick = function(button)
+	this.onClick = function(button, queue)
 	{
 		var pos = MousePointer.getCellPosition();
 		
@@ -710,7 +714,7 @@ function Game()
 			
 			//If not new selection move selected units
 			if (cunit==-1 && this.selected_objects.length>0 && !this.selected_info.is_building)
-				this.moveSelectedUnits(pos);
+				this.moveSelectedUnits(pos, queue);
 		}
 		else
 		{
@@ -730,10 +734,10 @@ function Game()
 		}
 	};
 	
-	this.moveSelectedUnits = function(pos)
+	this.moveSelectedUnits = function(pos, queue)
 	{
 		for (var i in this.selected_objects)
-			this.objects[this.selected_objects[i]].orderMove(pos.x, pos.y, (i==0));
+			this.objects[this.selected_objects[i]].orderMove(pos.x, pos.y, (i==0), queue);
 	};
 	
 	this.regionSelect = function (x1, y1, x2, y2)
