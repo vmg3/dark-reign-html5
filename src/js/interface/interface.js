@@ -306,19 +306,37 @@ var InterfaceGUI = {
 			InterfaceConstructManager.pageDown();
 		});
 		
-		$('.scroll-box').on('mousedown touchstart', function(event) {
+		var applyScroll = function(event) {
 			MousePointer.getEventPosition(event, this)
 			var $this = $(this), proc = parseInt(event.offsetX / $this.width() * 100);
 			$this.children().css('width', proc + '%');
-			// TODO set inital value
 			game.changeGameParam($this.attr('data-param'), proc);
+		};
+		// 2026-12-06 (z, D18): drag works now, not just click — the original
+		// bound only mousedown, so holding and sliding did nothing until you
+		// happened to land on the right spot.
+		$('.scroll-box').on('mousedown touchstart', applyScroll);
+		$('.scroll-box').on('mousemove touchmove', function(event) {
+			if (event.type === 'mousemove' && event.buttons !== 1)
+				return;
+			applyScroll.call(this, event);
 		});
 
-		// TODO set initial values
-		//$('[data-param=game_speed]')
-		//$('[data-param=panning_speed]')
-		//game.changeGameParam('game_speed', RUNS_PER_SECOND);
-		//game.changeGameParam('panning_speed', ANIMATION_SPEED);
+		// 2026-12-06 (z, D18): show the real values — since 2013 the sliders
+		// rendered 100% full regardless of the actual volume/speed (the
+		// "TODO set initial values" comment lived here for a decade). Read
+		// the CONFIG defaults, not live state: setHandlers runs before any
+		// level resources exist.
+		$('.scroll-box').each(function(){
+			var proc = 0;
+			switch ($(this).attr('data-param')) {
+				case 'sound_volume':  proc = Math.round(GAMECONFIG.defaultSoundVolume * 100); break;
+				case 'music_volume':  proc = Math.round(GAMECONFIG.defaultMusicVolume * 100); break;
+				case 'game_speed':    proc = Math.round(RUNS_PER_SECOND);   break;
+				case 'panning_speed': proc = Math.round(ANIMATION_SPEED);   break;
+			}
+			$(this).children('.scale').css('width', Math.max(0, Math.min(100, proc)) + '%');
+		});
 		
 		//Order tab handlers
 		$('#order_options .dk-order-chk').click(function(){

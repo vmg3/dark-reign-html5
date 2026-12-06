@@ -79,7 +79,9 @@
 
 	function send(text) {
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/comms', true);
+		// 2026-12-06 (z, D18): relative — the game must work under any mount
+		// point (Bothy serves it at /games/darkreign/), not just server root.
+		xhr.open('POST', 'comms', true);
 		xhr.setRequestHeader('Content-Type', 'application/json');
 		xhr.send(JSON.stringify({ name: NAME, text: text }));
 	}
@@ -92,7 +94,7 @@
 
 	function say(text) {
 		var xhr = new XMLHttpRequest();
-		xhr.open('POST', '/comms', true);
+		xhr.open('POST', 'comms', true);   // D18: relative, like send()
 		xhr.setRequestHeader('Content-Type', 'application/json');
 		xhr.send(JSON.stringify({ name: 'scout', text: text }));
 	}
@@ -231,7 +233,7 @@
 
 	function poll() {
 		var xhr = new XMLHttpRequest();
-		xhr.open('GET', '/comms?since=' + LAST, true);
+		xhr.open('GET', 'comms?since=' + LAST, true);   // D18: relative
 		xhr.onload = function () {
 			try {
 				var data = JSON.parse(xhr.responseText);

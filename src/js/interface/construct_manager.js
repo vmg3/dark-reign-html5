@@ -32,6 +32,17 @@ var InterfaceConstructManager = {
 			if (this.all_buildings[i].can_build)
 				this.available_buildings.push(this.all_buildings[i]);
 
+		// 2026-12-06 (z, D18): resolve every build-panel icon through the
+		// loader so a jungle-themed level whose art only exists as snow gets
+		// the snow art (the loader's one-shot theme fallback). The old raw
+		// CSS paths just 404'd and rendered INVISIBLE icons — clickable
+		// empty slots (FG HQ + laser turret on every jungle map). Preloading
+		// here means the fallback settles before the first boot completes;
+		// drawBuildings reads the RESOLVED url, never the themed path.
+		for (var b = 0; b < this.available_buildings.length; ++b)
+			game.resources.addImage('cmbox_' + this.available_buildings[b].res_key,
+				'images/buildings/' + CurrentLevel.theme + '/' + this.available_buildings[b].res_key + '/box.png');
+
 		//Clear Units in productions
 		ProducingQueue.init()
 
@@ -214,12 +225,17 @@ var InterfaceConstructManager = {
 					if (!this.available_buildings[i])
 						this._drawCellEmpty(i-offset);
 					else
+					{
+						// 2026-12-06 (z, D18): resolved icon url (theme
+						// fallback applied), not the raw themed path.
+						var box_img = game.resources.get('cmbox_' + this.available_buildings[i].res_key);
 						this._drawCell(
-							i-offset, 
-							'images/buildings/' + CurrentLevel.theme + '/' + this.available_buildings[i].res_key + '/box.png', 
+							i-offset,
+							box_img ? box_img.src : '',
 							this.available_buildings[i].enabled[PLAYER_HUMAN],
 							false
 						);
+					}
 					break;
 			}
 		}

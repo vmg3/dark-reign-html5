@@ -47,7 +47,13 @@ function GameMenu()
 			this.resources.addVideo('brief_fg', 'videos/brief_fg.' + VIDEO_TYPE);
 			this.resources.addVideo('brief_imp', 'videos/brief_imp.' + VIDEO_TYPE);
 		}
-		this.resources.addVideo('ring0', 'videos/m_ring00.' + VIDEO_TYPE, 'ring');
+		// 2026-12-06 (z, D18): the ring animation moved under the same
+		// playVideo guard — it was requested unconditionally, so every menu
+		// boot asked for a 0-byte webm (the videos were stripped from the
+		// repo) and logged source errors before the menu even appeared.
+		// videoIntro() handles the absent resource (guard below).
+		if (GAMECONFIG.playVideo)
+			this.resources.addVideo('ring0', 'videos/m_ring00.' + VIDEO_TYPE, 'ring');
 		
 		
 		this.resources.onLoaded = function(loaded, total){
@@ -218,11 +224,18 @@ function GameMenu()
 
 			self.curr_srcreen = 'level_select';
 			var video = self.resources.get('ring0');
-			$('#level_select').show().append(video);
-			$(video).attr('loop', true);
-			video.play().catch((err) => {
-				console.warn(err);
-			});
+			if (video) {
+				$('#level_select').show().append(video);
+				$(video).attr('loop', true);
+				video.play().catch((err) => {
+					console.warn(err);
+				});
+			} else {
+				// 2026-12-06 (z, D18): no ring video (stripped repo /
+				// playVideo off) — just show the menu. The 0-byte-file
+				// append used to put a dead <video> on the dial and warn.
+				$('#level_select').show();
+			}
 		}, true);
 	};
 	

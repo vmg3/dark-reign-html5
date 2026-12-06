@@ -7,7 +7,7 @@
 	<meta name="HandheldFriendly" content="True">
 	<meta name="viewport" content="" />
     <meta name="theme-color" content="#fe5406">
-    <link rel="manifest" href="/manifest.json" importance="low">
+    <link rel="manifest" href="manifest.json" importance="low">
     <link href="css/main.css" rel="stylesheet" type="text/css">
 
     <!-- Open Schema / schema.org -->
@@ -94,7 +94,7 @@
     <link rel="canonical" href="https://dark-reign.net">
     
     <!-- PWA -->
-    <link rel="manifest" href="/manifest.json" importance="low">
+    <link rel="manifest" href="manifest.json" importance="low">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Dark Reign HTML5">
@@ -102,22 +102,23 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="msapplication-starturl" content="/">
     
-    <!-- Icons for various platforms -->
-    <link rel="icon" sizes="192x192" href="/icons/icon192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon180.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png">
-    <link rel="manifest" href="/manifest.json">
+    <!-- Icons for various platforms — 2026-12-06 (z, D18): relative paths,
+         this page must run under any mount point, not just a server root -->
+    <link rel="icon" sizes="192x192" href="icons/icon192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon180.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+    <link rel="manifest" href="manifest.json">
     <meta name="msapplication-TileColor" content="#fe5406">
     <meta name="theme-color" content="#fe5406">
 
 	<!-- Preloading Resources -->
-	<link rel="preload" as="image" href="/images/icursor.png" fetchpriority="high">
-	<link rel="preload" as="image" href="/images/interface/load-screen.png" fetchpriority="high">
-	<link rel="preload" as="image" href="/images/interface/load-bar.png" fetchpriority="high">
+	<link rel="preload" as="image" href="images/icursor.png" fetchpriority="high">
+	<link rel="preload" as="image" href="images/interface/load-screen.png" fetchpriority="high">
+	<link rel="preload" as="image" href="images/interface/load-bar.png" fetchpriority="high">
 
 	<!-- Stylesheets and Scripts -->
-	<link href="css/main.css" rel="stylesheet" type="text/css" />
+	<link href="css/main.css?v=20261206b" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="js/lib/jquery.min.js"></script>
 	<script type="text/javascript" src="js/lib/howler.min.js"></script>
 	<script type="text/javascript" src="js/constants.js"></script>
@@ -125,9 +126,9 @@
 	<script type="text/javascript" src="js/resources.js"></script>
 	<script type="text/javascript" src="js/browser_check.js"></script>
 	<script type="text/javascript" src="js/shell/scroll.js"></script>
-	<script type="text/javascript" src="js/shell/main.js"></script>
+	<script type="text/javascript" src="js/shell/main.js?v=20261206b"></script>
 	<script type="text/javascript" src="js/shell/archive.js"></script>
-	<script type="text/javascript" src="js/shell/menu.js"></script>
+	<script type="text/javascript" src="js/shell/menu.js?v=20261206b"></script>
 	</head>
 	<body class="body-game">
 		<div class="shell-main">
