@@ -95,14 +95,52 @@ function Game()
  		this.resources = new ResourseLoader();
 
  		var levelUrl = './js/levels/' + this.level + '/map.js?v=20261129a';  // (D11): cache-bust so browsers can't replay stale level data
-		this.resources.loadScript(levelUrl, () => {
-			this.initLevel(init_finish_callback);
+
+		var self = this;
+		$('#bad_level_msg').hide();
+
+		// 2026-12-06 (z, D16): the old path used resources.loadScript, whose
+		// $.get had no failure branch — a bad #hash (typo, stale bookmark,
+		// removed level) 404'd and the game sat on a black screen forever.
+		// Fail loudly into the load screen with a way out instead.
+		$.get(levelUrl, function(js){
+			eval(js);
+			self.initLevel(init_finish_callback);
+		}).fail(function(){
+			$('.game').hide();
+			var ls = $('.load-screen').show();
+			$('#progress-bar').css({width: '0px'});
+			if (!$('#bad_level_msg').length)
+				$('<div id="bad_level_msg">Unknown level: ' + self.level +
+				  ' &mdash; <a href="menu.html" style="color:#7fd4ff">back to the menu</a></div>')
+					.css({position: 'absolute', top: '62%', width: '100%', textAlign: 'center',
+					      color: '#ff6a5e', font: 'bold 16px monospace'})
+					.appendTo(ls);
+			else
+				$('#bad_level_msg').show();
+			console.error('Unknown level: ' + self.level);
 		});
 	}
 	
 	this.addPlayer = function(player)
 	{
 		this.players[player.type] = player;
+	};
+
+	// 2026-12-06 (z, D16): isolation ledger — the first failure of any object
+	// is logged with full context, later failures of the same object stay
+	// silent. One broken object must NEVER own the kill switch for the whole
+	// loop: the 2026-11-30 23:35 lock was exactly one throwing object
+	// stopping every tick after it (game looked half-alive, comms still
+	// polled). Removed objects drop their ledger entries below.
+	this._noteObjectError = function(uid, tag, e)
+	{
+		this._err_once = this._err_once || {};
+		var k = tag + '#' + uid;
+		if (this._err_once[k])
+			return;
+		this._err_once[k] = true;
+		console.error(tag + ' failed for object #' + uid + ' — isolated, sim continues', e);
 	};
 	
 	this.moveViewport = function(x, y, relative)
@@ -161,13 +199,14 @@ function Game()
 		this.selected_objects = [];
 		this.selected_info = {};
 		this.tactical_groups = {};
-		
+		this._err_once = {};   // D16 isolation ledger resets per level
+
 		//Flags
 		this.action_state = 0;
 		this.action_state_options = {};
 		this.interface_update_time = 0;
 		this.minimap_navigation = false;
-			
+
 		this.cancelDraw();
 
 		this.viewport_ctx = $('#viewport').get(0).getContext('2d');
@@ -357,6 +396,12 @@ function Game()
 			//Delete object
 			this.objects[this.kill_objects[i]] = null;
 			delete this.objects[this.kill_objects[i]];
+
+			//Drop isolation ledger entries (D16)
+			if (this._err_once) {
+				delete this._err_once['run#' + this.kill_objects[i]];
+				delete this._err_once['draw#' + this.kill_objects[i]];
+			}
 		}
 
 		//Check for game over conditions
@@ -366,9 +411,13 @@ function Game()
 
 		this.kill_objects = [];
 		
-		//Proceed objects
+		//Proceed objects — per-object isolation (D16): a throwing unit or
+		//building costs its own tick, not the whole game.
 		for (i in this.objects)
-			this.objects[i].run();
+		{
+			try { this.objects[i].run(); }
+			catch (e) { this._noteObjectError(this.objects[i] && this.objects[i].uid, 'run', e); }
+		}
 		
 		//Strategy AI — PLAYER_COMPUTER1's brain, self-gated to one decision
 		//per TICK_RUNS runs (D10)
@@ -476,25 +525,33 @@ function Game()
 				}
 			}
 			
-		//Round 1: Put units to draw heap
+		//Round 1: Put units to draw heap (draw isolation per D16)
 		for (unitid in onscreen)
 			if (this.objects[unitid] !== undefined)
-				this.objects[unitid].draw(cur_time);
-		
+			{
+				try { this.objects[unitid].draw(cur_time); }
+				catch (e) { this._noteObjectError(unitid, 'draw', e); }
+			}
+
 		//Round 1.1: Put map elements to draw heap
 		for (eindex in mapelem_onscreen)
-			this.map_elements[eindex].draw();
-		
+			if (this.map_elements[eindex] !== undefined)
+				this.map_elements[eindex].draw();
+
 		//Round 1.5: Put effects to draw heap
 		for (eindex in this.effects)
-			this.objects[this.effects[eindex]].draw(cur_time);
-		
+			if (this.objects[this.effects[eindex]] !== undefined)
+			{
+				try { this.objects[this.effects[eindex]].draw(cur_time); }
+				catch (e) { this._noteObjectError(this.effects[eindex], 'draw', e); }
+			}
+
 		//Round 2: Draw all entries in draw heap
 		this.objDraw.draw();
-		
+
 		//Round 3: Draw selections
 		for (unitid in onscreen)
-			if (this.objects[unitid].is_selected)
+			if (this.objects[unitid] !== undefined && this.objects[unitid].is_selected)
 				this.objects[unitid].drawSelection();
 		
 		//Round 4: On mouse selection
@@ -1152,7 +1209,11 @@ function Game()
 				// Max, 120, Min 0, Default: 50
 				RUNS_PER_SECOND = Math.min(120, Math.max(1, value))
 				console.warn('RUNS_PER_SECOND', RUNS_PER_SECOND);
-				startInterval(game)
+				// 2026-12-06 (z, D16): was `startInterval(game)` — a function
+				// that has not existed since 2013, so EVERY slider touch threw
+				// an uncaught ReferenceError. start() clears and re-arms the
+				// same self-rescheduling timer the boot path uses.
+				this.start()
 				break;
 
 			case 'panning_speed':

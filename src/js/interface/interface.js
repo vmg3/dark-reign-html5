@@ -222,14 +222,17 @@ var InterfaceGUI = {
 			$('#cell_popup').show();
 		});
 
-		$('.unit-image').on('mouseout, pointerout', function(e){
+		// 2026-12-06 (z, D16): jQuery splits event names on WHITESPACE — the
+		// old 'mouseout, pointerout' bound a literal event called
+		// "mouseout," which never fires, so popups never hid.
+		$('.unit-image').on('mouseout pointerout', function(e){
 			$('#cell_popup').hide();
 		});
 
 		$('#upgrade_button').click(function(){
 			game.buildingUpgrade();
 		});
-		$('#upgrade_button').on('mouseover, pointerover',function(event){
+		$('#upgrade_button').on('mouseover pointerover',function(event){
 			if ($(this).hasClass('disable'))
 				return;
 
@@ -241,7 +244,7 @@ var InterfaceGUI = {
 			$('#cell_popup').css(position);
 			$('#cell_popup').show();
 		});
-		$('#upgrade_button').on('mouseout, pointerout', function(){
+		$('#upgrade_button').on('mouseout pointerout', function(){
 			$('#cell_popup').hide();
 		});
 
@@ -362,7 +365,9 @@ var InterfaceGUI = {
 		});
 
 		$('#menu_quit').click(function(){
-			location.href = '/menu.html'
+			// 2026-12-06 (z, D16): relative — the absolute path only worked
+			// when the game lived at a server root (breaks Bothy mounts).
+			location.href = 'menu.html'
 		});
 
 		// 2026-11-27 (z): in-game Field Manual access

@@ -42,7 +42,18 @@ var ProducingQueue = {
 				obj.producing_building_id = game.objects[game.selected_objects[0]].uid;
 			}
 			else
-				obj.producing_building_id = game.findCompatibleInstance(obj.construction_building, player).uid;
+			{
+				// 2026-12-06 (z, D16): no factory of this type alive (it died
+				// between drawing the panel and this click) used to throw on
+				// .uid of null. Refuse the order the same way as no-money.
+				var host = game.findCompatibleInstance(obj.construction_building, player);
+				if (!host)
+				{
+					game.resources.play('cant_build');
+					return;
+				}
+				obj.producing_building_id = host.uid;
+			}
 		}
 		
 		obj.producing_count++;

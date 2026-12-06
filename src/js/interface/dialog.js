@@ -4,6 +4,12 @@ function InterfaceDialog()
 	
 	this.show = function()
 	{
+		// 2026-12-06 (z, D16): fontDraw is null between loadLevel and
+		// onComplete — a dialog racing a restart used to throw here
+		// (caught live: hover the sidebar, hit Restart).
+		if (!game.fontDraw)
+			return;
+
 		$('#dialog_text').attr('src', game.fontDraw.getDataUrl(this._options.text));
 
 		$('#d_button1')
@@ -13,7 +19,7 @@ function InterfaceDialog()
 
 
 		$('#d_button1_img').attr('src', game.fontDraw.getDataUrl(this._options.buttons[0].text))
-				
+
 		if (this._options.buttons.length == 1)
 		{
 			$('#d_button1').css('margin-left', '54px');
@@ -25,19 +31,23 @@ function InterfaceDialog()
 				.css('margin-left', '19px')
 				.click(this._options.buttons[1].callback)
 				.show();
-			$('#d_button1_img').attr('src', game.fontDraw.getDataUrl(this._options.buttons[1].text))
+			// 2026-12-06 (z, D16): 2013 typo — the second button's image was
+			// written into d_button1_img, so button 2 always showed a copy of
+			// button 1's label.
+			$('#d_button2_img').attr('src', game.fontDraw.getDataUrl(this._options.buttons[1].text))
 		}
-		
+
 		$('#dialog_simple, #dialog_box').show();
 	}
-	
+
 	this.hide = function()
 	{
 		$('#dialog_simple, #dialog_box, #d_button1, #d_button2').hide();
 
-
-		$('#d_button1')
-			.off('click touchstart', this._options.buttons[0].callback)
+		if (this._options.buttons && this._options.buttons[0])
+			$('#d_button1').off('click touchstart', this._options.buttons[0].callback);
+		if (this._options.buttons && this._options.buttons[1])
+			$('#d_button2').off('click', this._options.buttons[1].callback);
 	}
 	
 	this.setOptions = function(options)

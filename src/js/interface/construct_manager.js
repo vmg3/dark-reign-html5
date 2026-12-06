@@ -334,6 +334,11 @@ var InterfaceConstructManager = {
 	
 	_drawPopup: function(obj)
 	{
+		// 2026-12-06 (z, D16): hover during a restart raced the null fontDraw
+		// (caught live: cursor over the build panel while a reload ran).
+		if (!game.fontDraw)
+			return;
+
 		var MAX_X = 400;
 		var i, text;
 		
