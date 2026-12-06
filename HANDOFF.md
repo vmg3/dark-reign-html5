@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: d0bc58d (cheat-window hotkey stand-down) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: 7c6f902+ (see git log -1; the manual-fidelity batch landed after dda7507) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
@@ -111,12 +111,24 @@ failure — use it before every handoff.
 
 ## Next-session queue
 
+0. MANUAL = THE FIDELITY SPEC. /media/parker/pink/Game/Dark-Reign/Dark_Reign_Manual.pdf
+   (111 pp). Read fully 2026-12-06; audit table in the palace
+   (wing_zcode/darkreign, "MANUAL FIDELITY AUDIT") + src/changelog.txt
+   2026-12-06b entry. Landed: cancel refunds, shift-cancel queue, H/N/E/R
+   keys. Missing features prioritised there — top of the list: POWER AS
+   GAMEPLAY (under-powered = slow production + slow defensive fire; the
+   port's power button is currently a no-op), sell water/forced launch,
+   accelerated production (multi-factory splitting), waypoints/paths,
+   save/load UI. Special functions (morph/phase/etc.) = post-roster.
 1. Campaign port slice (Parker's ISO reminder): parse one .SCN/.MAP pair
    into js/levels/<name>/ — the level format is already browser-native
    (CurrentLevel JS objects); the ISO scenarios are the content engine.
 2. Multiplayer v1 (LWG-shaped, light): /game WebSocket command relay in
    dr-relay.py; session layer mirrors ANet2's dp* surface (ISO reference).
-   Chat already exists (command net) — multiplayer reuses it.
+   Chat already exists (command net) — multiplayer reuses it. The
+   manual's multiplayer chapter (pp. 60-68) is the feature list: rooms,
+   alliances, handicap credits, start-location pick, host controls incl.
+   computer opponents Easy..Custom AI, launch handshake, give units/$.
 3. Music/video restore (optional, Parker's call): extract from ISO,
    drop into src/music + src/videos (gitignored), GAMECONFIG.playMusic
    flips on. No code changes needed.
