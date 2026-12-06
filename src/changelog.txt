@@ -1,4 +1,11 @@
 
+## 2026-12-07b (z) — right edge band deepened (Parker: "a little narrow on the right")
+- PANNING_FIELD_RIGHT = 48 (new tunable in constants.js): the right edge
+  sits over the sidebar where most of the strip yields to interactive UI,
+  so a 30px band left almost nothing pannable. Yield rule unchanged —
+  build cells / toolbar / minimap / meters still win. Probe now resets
+  the viewport directionally per row so rows read bands, not clamps.
+
 ## 2026-12-07 (z) — D20b/D21/D22: fullscreen edges, hover, route lines, the original's modifiers
 
 - FULLSCREEN EDGE SCROLL (D20b): kiosk-Chrome probe (new

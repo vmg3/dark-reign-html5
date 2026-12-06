@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 1736ff3 — 2026-12-07. Pointer lags HEAD by exactly one commit by construction Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: 21f4845 (right band deepened to 48px, PANNING_FIELD_RIGHT) — 2026-12-07. Pointer lags HEAD by exactly one commit by construction Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
