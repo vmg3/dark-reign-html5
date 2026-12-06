@@ -264,7 +264,7 @@ var InterfaceConstructManager = {
 		$('#cell_popup').hide();
 	},
 	
-	cellClick: function(cell_id, button)
+	cellClick: function(cell_id, button, shift_key)
 	{
 		var offset = (this.current_view_type == CM_VIEW_UNITS) ? this.unit_offset : this.building_offset,
 			i = offset + parseInt(cell_id);
@@ -300,6 +300,8 @@ var InterfaceConstructManager = {
 			
 			if (button == 'left')
 				ProducingQueue.addProduction(this.available_units[i]);
+			else if (shift_key)
+				ProducingQueue.cancelQueue(this.available_units[i]);   // manual p.39
 			else
 				ProducingQueue.pauseProduction(this.available_units[i]);
 			

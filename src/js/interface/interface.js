@@ -206,9 +206,9 @@ var InterfaceGUI = {
 			var cellid = $(this).parent('div').attr('data-cell');
 			InterfaceConstructManager.cellClick(cellid, 'left');
 		});
-		$('.unit-image').bind('contextmenu', function(){
+		$('.unit-image').bind('contextmenu', function(ev){
 			var cellid = $(this).parent('div').attr('data-cell');
-			InterfaceConstructManager.cellClick(cellid, 'right');
+			InterfaceConstructManager.cellClick(cellid, 'right', ev.shiftKey);
 			return false;
 		});
 		$('.unit-image').mouseover(function(event){
@@ -452,6 +452,81 @@ var InterfaceGUI = {
 				case 83: //s - stop selected units
 					InterfaceGUI.stopButton();
 					break;
+
+				// 2026-12-06 (z): manual keyboard commands (pp. 55-57) that the
+				// port never had. H/N/E/R were free in this port's map.
+				case 72: //h - centre the view on your HQ
+					for (var hq_i in game.objects)
+					{
+						var hq = game.objects[hq_i];
+						if (hq && hq.is_building && hq.player == PLAYER_HUMAN &&
+						    hq._proto.obj_name.indexOf('Headquarter') === 0)
+						{
+							var hqc = hq.getCell();
+							game.moveViewport(
+								hqc.x - (VIEWPORT_SIZE_X - RIGHT_FRAME_X) / 2 / CELL_SIZE,
+								hqc.y - (VIEWPORT_SIZE_Y - TOP_BAR_Y) / 2 / CELL_SIZE, false);
+							break;
+						}
+					}
+					break;
+
+				case 78: //n - select next unit
+					var next_units = [];
+					for (var nu_i in game.objects)
+					{
+						var nu = game.objects[nu_i];
+						if (nu && !nu.is_building && !nu.is_effect && nu.player == PLAYER_HUMAN && nu.canBeSelected())
+							next_units.push(nu);
+					}
+					if (next_units.length)
+					{
+						InterfaceGUI._next_unit_idx = ((InterfaceGUI._next_unit_idx || 0) + 1) % next_units.length;
+						var nu_pick = next_units[InterfaceGUI._next_unit_idx];
+						game._deselectUnits();
+						nu_pick.select(true, true);
+						game.selected_objects.push(nu_pick.uid);
+						game.rebuildSelectionInfo();
+						var nuc = nu_pick.getCell();
+						game.moveViewport(
+							nuc.x - (VIEWPORT_SIZE_X - RIGHT_FRAME_X) / 2 / CELL_SIZE,
+							nuc.y - (VIEWPORT_SIZE_Y - TOP_BAR_Y) / 2 / CELL_SIZE, false);
+					}
+					break;
+
+				case 69: //e - select all your units on screen
+					var sel_x1 = Math.floor(game.viewport_x / CELL_SIZE),
+					    sel_y1 = Math.floor(game.viewport_y / CELL_SIZE);
+					game.regionSelect(
+						sel_x1, sel_y1,
+						sel_x1 + Math.floor((VIEWPORT_SIZE_X - RIGHT_FRAME_X) / CELL_SIZE),
+						sel_y1 + Math.floor((VIEWPORT_SIZE_Y - TOP_BAR_Y) / CELL_SIZE));
+					break;
+
+				case 82: //r - send damaged selected units to repair/heal
+					for (var rp_i in game.selected_objects)
+					{
+						var rp = game.objects[game.selected_objects[rp_i]];
+						if (!rp || rp.is_building || rp.is_effect || rp.player != PLAYER_HUMAN)
+							continue;
+						if (rp.health >= rp._proto.health_max)
+							continue;
+						var rpc = rp.getCell();
+						if (rp.isHuman())
+						{
+							var hosp = game.findNearestInstance(FieldHospitalBuilding, rp.player, rpc.x, rpc.y);
+							if (hosp)
+								rp.orderHeal(hosp, (rp_i == 0));
+						}
+						else
+						{
+							var stn = game.findNearestInstance(RepairStationBuilding, rp.player, rpc.x, rpc.y);
+							if (stn)
+								rp.orderFix(stn, (rp_i == 0));
+						}
+					}
+					break;
+
 				default:
 					prevent = false;
 			}

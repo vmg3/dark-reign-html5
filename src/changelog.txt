@@ -1,4 +1,47 @@
 
+## 2026-12-06b (z) — manual fidelity pass (Parker: "there is a manual, it says how everything is meant to work")
+
+Dark_Reign_Manual.pdf (111 pp, at the repo parent dir) read cover to
+cover and the port audited against it. Landed now (light, exact):
+
+- PRODUCTION CANCEL REFUNDS: "When you cancel a unit in production, you
+  are refunded whatever money has gone toward building that unit"
+  (p. 39). The port pocketed the difference. Refund = progress/time*cost,
+  verified live: cancel at 4/6 of a 300c rig refunded exactly 200c.
+- SHIFT + RIGHT-CLICK cancels that unit's whole queue (p. 39), refunds
+  included; verified live with a 4-deep queue.
+- KEYBOARD COMMANDS from pp. 55-57 that this port never had (keys were
+  free): H centres the view on your HQ, N selects your next unit and
+  follows it, E selects all your units on screen (verified: 25 picked
+  up), R sends damaged selected units to the nearest Field Hospital /
+  Repair Station (no-op guarded where the level has none).
+
+AUDIT SUMMARY (full table in the palace, wing_zcode/darkreign):
+- MATCHED: select/move/box-select, hover labels, attack-until-dead,
+  queue+pause, sell at 50%, paid building repair, upgrade chains
+  (HQx2/Training/Assembly), water economy (springs->freighter->WLP,
+  every WLP ships with a freighter), orders tab (Scout/Harass/S&D,
+  pursuit/tolerance/independence), minimap nav, fog/shroud, build
+  prerequisite trees, ctrl-groups.
+- MISSING vs manual (recorded in HANDOFF next-session queue, NOT built
+  now): power as gameplay (slow production/fire when under-powered —
+  port's power button is a no-op cursor), sell water / forced launch,
+  accelerated production (multi-factory splitting + primary facility),
+  waypoints/paths menu, save/load UI, in-game Restate Objectives,
+  right-click-drag quick scroll, special functions (morph/phase/
+  camouflage/sabotage/plans/shield/self-destruct/base mover/decoys —
+  the buttons exist but are stubs), elevation (movement + line of
+  sight; Construction Kit model: <=5 walkable, 6-8 hover only, 9+
+  infantry/Spider Bike/flyers), swamp speed penalty, LOS-constrained
+  freighters, missing FG roster (Skirmish/Tank Hunter/Hellstorm/Triple
+  Rail/Scout/Sniper/Medic/Mechanic/Saboteur/Martyr/Phase units),
+  ALT multi-groups, remaining original hotkeys, Tachion self-destruct.
+- MULTIPLAYER CHAPTER (pp. 60-68) = design brief for multiplayer v1:
+  rooms, player colour/side, alliances (Ally/Enemy/Neutral), handicap
+  credits, start-location pick, host controls (map, fog toggle, starting
+  credits/units, computer opponents Easy..Custom AI, kick, launch
+  handshake), in-game comms with give units/credits + targeted messages.
+
 ## 2026-12-06 (z) — D16/D17/D18: "flawless in a browser" pass (Parker's directive)
 
 Parker asked for Dark Reign running flawlessly in a browser. Hands-on

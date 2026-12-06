@@ -192,6 +192,13 @@ var ProducingQueue = {
 	{
 		var building = game.objects[obj.producing_building_id], new_arr = [];
 		
+		// 2026-12-06 (manual p.39): "When you cancel a unit in production,
+		// you are refunded whatever money has gone toward building that
+		// unit." The port used to just zero the progress and pocket the
+		// difference.
+		var payer = game.players[obj.producing_player || PLAYER_HUMAN];
+		payer.addMoney(Math.round((obj.producing_progress / obj.construction_time) * obj.cost));
+		
 		obj.producing_progress = 0;
 		obj.producing_count = 0;
 		obj.producing_paused = false;
@@ -208,5 +215,46 @@ var ProducingQueue = {
 				new_arr.push(this._queue[building.uid][i]);
 		}
 		this._queue[building.uid] = new_arr;
+	},
+	
+	// 2026-12-06 (manual p.39): Shift + right-click on a build-menu icon
+	// cancels that unit's whole queue, refunds included.
+	cancelQueue: function(obj)
+	{
+		var refunded = 0, cancelled = 0;
+		
+		for (var i in this._queue)
+		{
+			if (!this._queue[i] || this._queue[i].length == 0)
+				continue;
+			
+			var kept = [];
+			for (var j = 0; j < this._queue[i].length; ++j)
+			{
+				var queued = this._queue[i][j];
+				if (queued != obj)
+				{
+					kept.push(queued);
+					continue;
+				}
+				refunded += Math.round((queued.producing_progress / queued.construction_time) * queued.cost);
+				cancelled++;
+				queued.producing_progress = 0;
+				queued.producing_paused = false;
+			}
+			
+			if (kept.length != this._queue[i].length)
+			{
+				this._queue[i] = kept;
+				if (this._queue[i].length == 0 && game.objects[i] && game.objects[i].state == BUILDING_STATE_PRODUCING)
+					game.objects[i].state = BUILDING_STATE_NORMAL;
+			}
+		}
+		
+		if (cancelled)
+		{
+			obj.producing_count = 0;
+			game.players[obj.producing_player || PLAYER_HUMAN].addMoney(refunded);
+		}
 	}
 };
