@@ -62,10 +62,13 @@ var MousePointer = {
 	},
 
 	setMaxMovement(level_data)
-	{	
+	{
+		// 2026-12-06 (z, D17): the visible play surface is the window minus
+		// the top bar and the sidebar, not the raw window — the old y formula
+		// overscrolled by the height of the top bar.
 		this.max_movement = {
 			x: CELL_SIZE*(level_data.size.x) - (VIEWPORT_SIZE_X - RIGHT_FRAME_X),
-			y: CELL_SIZE*(level_data.size.y + 1.5) - VIEWPORT_SIZE_Y
+			y: CELL_SIZE*(level_data.size.y + 1.5) - (VIEWPORT_SIZE_Y - TOP_BAR_Y)
 		};
 	},
 
@@ -163,17 +166,33 @@ var MousePointer = {
 		if (game.debug.mouse_panning || GAMECONFIG.edgeScroll)
 		{
 			var move_x = 0, move_y = 0, cur_icon;
-			
+
+			// 2026-12-06 (z, D17): edges are measured against the PLAY
+			// SURFACE (window minus top bar minus sidebar), not the raw
+			// window — with the old full-window bounds the right/bottom
+			// edges could never trigger, and hovering the sidebar panned
+			// the map by accident. Also never pan from a cursor that is
+			// not over the play surface at all.
+			var play_w = VIEWPORT_SIZE_X - RIGHT_FRAME_X,
+				play_h = VIEWPORT_SIZE_Y - TOP_BAR_Y;
+
+			if (this.position.x > play_w || this.position.y > play_h)
+			{
+				game.viewport_move_mouse_x = 0;
+				game.viewport_move_mouse_y = 0;
+				return this._drawNormalCursor();
+			}
+
 			if (this.position.x < PANNING_FIELD_SIZE)
 				move_x = -1;
-			else if (this.position.x > (VIEWPORT_SIZE_X - PANNING_FIELD_SIZE))
+			else if (this.position.x > (play_w - PANNING_FIELD_SIZE))
 				move_x = 1;
 			else
 				game.viewport_move_mouse_x = 0;
-			
+
 			if (this.position.y < PANNING_FIELD_SIZE)
 				move_y = -1;
-			else if (this.position.y > (VIEWPORT_SIZE_Y - PANNING_FIELD_SIZE))
+			else if (this.position.y > (play_h - PANNING_FIELD_SIZE))
 				move_y = 1;
 			else
 				game.viewport_move_mouse_y = 0;

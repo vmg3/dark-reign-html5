@@ -59,6 +59,22 @@ function MainShell()
 			VIEWPORT_SIZE_X = parseInt(viewportSize.width);
 			VIEWPORT_SIZE_Y = parseInt(viewportSize.height);
 
+			// 2026-12-06 (z, D17): sidebar layout rework. The 2013 sheet
+			// fixed the whole right frame at 480px tall: on taller windows
+			// everything below the minimap was dead black, on shorter
+			// windows the minimap fell off the window entirely. And the old
+			// game-area width multiplied by a PERCENT-scale value, computing
+			// a 0px-wide play area (CSS absorbed the error; JS consumers
+			// like edge scrolling inherited a wrong surface). Now: play
+			// surface = window minus top bar minus sidebar; the sidebar is
+			// a flex column that fills the window height (build panel
+			// stretches, minimap pinned to the bottom); windows too short
+			// for the chrome scale it down anchored bottom-right.
+			var play_w = VIEWPORT_SIZE_X - RIGHT_FRAME_X,
+				play_h = VIEWPORT_SIZE_Y - TOP_BAR_Y,
+				chrome_h = 64 + 278 + 138 + 8,   // tabs + panel + minimap block + margin
+				chrome_scale = (VIEWPORT_SIZE_Y < chrome_h) ? Math.max(0.5, VIEWPORT_SIZE_Y / chrome_h) : 1;
+
 			// Rescale menu and load screnn
 			$('.shell-main .shell-menu, .shell-main .load-screen').css({
 				width: config.width,
@@ -67,7 +83,7 @@ function MainShell()
 				color: scale < 100 ? 'red' : 'blue',
     			'transform-origin': scale < 100 ? 'left' : 'center',
 			});
-			
+
 			// Set scale to 1
 			$('.shell-main').css({
 				//'width': config.width,
@@ -76,7 +92,7 @@ function MainShell()
 			});
 
 			$('.game .top-panel').css({
-				width: VIEWPORT_SIZE_X - RIGHT_FRAME_X,
+				width: play_w,
 				'min-width': config.width - RIGHT_FRAME_X
 			});
 
@@ -91,28 +107,34 @@ function MainShell()
 			});
 
 			$('.game .left-frame').css({
-				width: VIEWPORT_SIZE_X,
+				width: play_w,
 				height: VIEWPORT_SIZE_Y,
 			});
 
+			$('.game .right-frame').css({
+				height: VIEWPORT_SIZE_Y,
+				transform: 'scale(' + chrome_scale + ')',
+				'transform-origin': 'bottom right'
+			});
+
 			$('.game .left-frame .game-area').css({
-				width: VIEWPORT_SIZE_X - (RIGHT_FRAME_X * scale),
-				//width: VIEWPORT_SIZE_X,
-				height: VIEWPORT_SIZE_Y - TOP_BAR_Y,
+				width: play_w,
+				height: play_h,
 			});
 
 			$('.game .left-frame .game-area .view').css({
-				//width: VIEWPORT_SIZE_X - (RIGHT_FRAME_X),
-				width: VIEWPORT_SIZE_X,
-				height: VIEWPORT_SIZE_Y - TOP_BAR_Y,
+				width: play_w,
+				height: play_h,
 			});
 
 			$('#mouseview, #viewport').attr({
-				//width: viewportSize.width - (RIGHT_FRAME_X),
-				width: VIEWPORT_SIZE_X,
-				height: VIEWPORT_SIZE_Y - TOP_BAR_Y,
+				width: play_w,
+				height: play_h,
 			});
 
+			// Live game only: re-derive scroll limits + repaint the frame.
+			if (window.game && game.started && game.resizeViewPort)
+				game.resizeViewPort();
 		}
 	}
 }

@@ -633,6 +633,12 @@ canvas, img {
 	width: 192px;
 	height: 480px;
 	z-index: 1;
+	/* 2026-12-06 (z, D17): flex column — the active panel stretches to fill
+	   the window height (main.js sets it), the minimap block stays pinned
+	   to the bottom. Until 2013 this whole frame was a fixed 480px sheet:
+	   tall windows got a dead black band, short windows lost the minimap. */
+	display: flex;
+	flex-direction: column;
 }
 .game .right-frame .tab-buttons {
 	width: 192px;
@@ -699,8 +705,14 @@ canvas, img {
 	background-position: -512px -32px;
 }
 .game .right-frame .panel {
-	height: 278px;
-	background-image: url("../images/interface/panel.png");
+	/* 2026-12-06 (z, D17): stretch with the sidebar. Art anchored to the
+	   top, near-black fill below (panel.png edge samples ~#050505), so a
+	   tall panel reads as one continuous sheet instead of a stretched or
+	   tiled texture. */
+	height: auto;
+	flex: 1 1 auto;
+	min-height: 278px;
+	background: #050505 url("../images/interface/panel.png") no-repeat top center;
 }
 .game .right-frame .panel.hidden {
 	display: none;
@@ -844,6 +856,7 @@ canvas, img {
 
 .game .right-frame .bottom-right {
 	height: 138px;
+	margin-top: auto;   /* 2026-12-06 (z, D17): pinned to the sidebar bottom */
 }
 .game .right-frame .bottom-right .map {
 	float: left;

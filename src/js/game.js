@@ -425,7 +425,11 @@ function Game()
 		
 		//Move viewport
 		var move_x = this.viewport_move_x, move_y = this.viewport_move_y;
-		if (this.debug.mouse_panning && MousePointer.show_cursor)
+		// 2026-12-06 (z, D17): the 2026-11-23 edge-scroll unlock only ever
+		// unclipped the CURSOR ICON — the actual panning stayed gated behind
+		// the hidden debug checkbox, so GAMECONFIG.edgeScroll never scrolled
+		// at all. Honor the config flag here.
+		if ((this.debug.mouse_panning || GAMECONFIG.edgeScroll) && MousePointer.show_cursor)
 		{
 			if (this.viewport_move_mouse_x != 0)
 				move_x = this.viewport_move_mouse_x;
