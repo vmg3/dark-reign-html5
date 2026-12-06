@@ -429,16 +429,23 @@ function Game()
 		// unclipped the CURSOR ICON — the actual panning stayed gated behind
 		// the hidden debug checkbox, so GAMECONFIG.edgeScroll never scrolled
 		// at all. Honor the config flag here.
-		// 2026-12-06 (Parker play-test: "movement keys die"): the mouse edge
+		// 2026-12-06 (Parker play-test: "movement keys die"): the mouse
 		// bands used to OVERRIDE the keys — park the cursor within 30px of
-		// an edge (or clamped at the map border) and the arrow keys went
-		// dead. Keys first; edge-scroll only applies while keys are idle.
-		if ((this.debug.mouse_panning || GAMECONFIG.edgeScroll) && MousePointer.show_cursor && move_x == 0 && move_y == 0)
+		// an edge (or clamped at the map border) and arrow keys went dead.
+		// Keys first; edge-scroll only applies while the keys are idle.
+		// 2026-12-07 (D20b): the show_cursor gate is gone — the window-space
+		// bands (mouse.js) are computed even when the cursor is over the
+		// sidebar/chrome, which is exactly where the screen edges live in
+		// fullscreen.
+		if (this.debug.mouse_panning || GAMECONFIG.edgeScroll)
 		{
-			if (this.viewport_move_mouse_x != 0)
-				move_x = this.viewport_move_mouse_x;
-			if (this.viewport_move_mouse_y != 0)
-				move_y = this.viewport_move_mouse_y;
+			if (move_x == 0 && move_y == 0)
+			{
+				if (this.viewport_move_mouse_x != 0)
+					move_x = this.viewport_move_mouse_x;
+				if (this.viewport_move_mouse_y != 0)
+					move_y = this.viewport_move_mouse_y;
+			}
 		}
 		if (move_x!=0 || move_y!=0)
 			this.moveViewport(move_x, move_y, true);

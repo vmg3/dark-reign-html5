@@ -32,24 +32,24 @@ var MousePointer = {
 	type: 0, //0 - simple
 	show_cursor: false,
 	position: {x: 0, y: 0},
-	
+
 	draw_time: 0,
 	draw_frame: 0,
-	
+
 	is_selection: false,
 	selection_start_pos: {},
-	
+
 	panning_region_time: 0,
 	direction_to_cursor: [
-		Cursor.PANNING_LU, 
-		Cursor.PANNING_L, 
-		Cursor.PANNING_LD, 
-		0, 
-		Cursor.PANNING_U, 
-		0, 
-		Cursor.PANNING_D, 
-		0, 
-		Cursor.PANNING_RU, 
+		Cursor.PANNING_LU,
+		Cursor.PANNING_L,
+		Cursor.PANNING_LD,
+		0,
+		Cursor.PANNING_U,
+		0,
+		Cursor.PANNING_D,
+		0,
+		Cursor.PANNING_RU,
 		Cursor.PANNING_R,
 		Cursor.PANNING_RD
 	],
@@ -60,6 +60,15 @@ var MousePointer = {
 		x: VIEWPORT_SIZE_X * 2,
 		y: VIEWPORT_SIZE_Y
 	},
+
+	// 2026-12-07 (Parker fullscreen report): the canvas only sees the cursor
+	// over the MAP — in fullscreen the right/bottom SCREEN edges are covered
+	// by the sidebar/chrome, so those edge bands were dead (probed with a
+	// kiosk Chrome: mousePos froze at screen centre whenever the cursor was
+	// over the sidebar). Track the cursor at window level; the band logic in
+	// draw() now works in window space. The listener is bound once at file
+	// scope, below.
+	client: {x: -1, y: -1},
 
 	setMaxMovement(level_data)
 	{
@@ -129,96 +138,59 @@ var MousePointer = {
 	
 	draw: function(current_time)
 	{
-		if (!this.show_cursor)
-		{
-			this.panning_region_time = current_time;
-			return;
-		}
-		
-		//Selection draw
-		if (this.is_selection)
-		{
-			var sel_size = this._getSelectionSize();
-
-			this.mouse_ctx.strokeStyle = '#fff';
-			this.mouse_ctx.lineWidth = 1;
-			this.mouse_ctx.strokeRect(
-				this.selection_start_pos.x - game.viewport_x, 
-				this.selection_start_pos.y - game.viewport_y, 
-				sel_size.width, sel_size.height);
-			
-			if (Math.abs(sel_size.width)>3 || Math.abs(sel_size.height)>3)
-			{
-				this.mouse_ctx.drawImage(game.resources.get('cursors'), 0, 0, 17, 24, this.position.x, this.position.y, 17, 24);
-				return;
-			}
-		}
-		
-		//Cursor draw
-		
-		//Edge scrolling — 2026-11-23 (Parker's fork): unlocked from the
-		//debug flag and enabled by GAMECONFIG.edgeScroll (BAR-style: the
-		//cursor hugging the window edge pans the view; works fine in
-		//windowed mode because panning stops when the cursor leaves).
-		//Direction-change hysteresis reduced 500ms -> 120ms so the pan
-		//responds like a modern RTS instead of stepping once per half
-		//second.
+		// 2026-12-07 (D20b): window-space edge bands are computed FIRST and
+		// regardless of show_cursor — over the sidebar/chrome the canvas is
+		// blind (show_cursor false, stale position) but game.run() still
+		// consumes viewport_move_mouse_* to pan at the true screen edges.
 		if (game.debug.mouse_panning || GAMECONFIG.edgeScroll)
 		{
 			var move_x = 0, move_y = 0, cur_icon;
 
-			// 2026-12-06 (z, D17): edges are measured against the PLAY
-			// SURFACE (window minus top bar minus sidebar), not the raw
-			// window — with the old full-window bounds the right/bottom
-			// edges could never trigger, and hovering the sidebar panned
-			// the map by accident. Also never pan from a cursor that is
-			// not over the play surface at all.
-			var play_w = VIEWPORT_SIZE_X - RIGHT_FRAME_X,
-				play_h = VIEWPORT_SIZE_Y - TOP_BAR_Y;
-
-			if (this.position.x > play_w || this.position.y > play_h)
+			if (this.client && this.client.x >= 0)
 			{
-				game.viewport_move_mouse_x = 0;
-				game.viewport_move_mouse_y = 0;
-				return this._drawNormalCursor();
+				var win_w = window.innerWidth, win_h = window.innerHeight;
+				var ae = document.activeElement;
+
+				if (!ae || (ae.tagName !== 'INPUT' && ae.tagName !== 'TEXTAREA'))
+				{
+					if (this.client.x < PANNING_FIELD_SIZE)
+						move_x = -1;
+					else if (this.client.x > win_w - PANNING_FIELD_SIZE)
+						move_x = 1;
+
+					if (this.client.y < TOP_BAR_Y + PANNING_FIELD_SIZE)
+						move_y = -1;
+					else if (this.client.y > win_h - PANNING_FIELD_SIZE)
+						move_y = 1;
+				}
 			}
 
-			if (this.position.x < PANNING_FIELD_SIZE)
-				move_x = -1;
-			else if (this.position.x > (play_w - PANNING_FIELD_SIZE))
-				move_x = 1;
-			else
-				game.viewport_move_mouse_x = 0;
+			// the bands are the single source of truth — write the velocity
+			// UNCONDITIONALLY each frame so leaving a band always clears it
+			// (the old throttle-gated write left a stuck ±1 panning forever
+			// after the cursor left the band).
+			game.viewport_move_mouse_x = move_x;
+			game.viewport_move_mouse_y = move_y;
 
-			if (this.position.y < PANNING_FIELD_SIZE)
-				move_y = -1;
-			else if (this.position.y > (play_h - PANNING_FIELD_SIZE))
-				move_y = 1;
-			else
-				game.viewport_move_mouse_y = 0;
-			
-			if (move_x!=0 || move_y!=0)
+			if (move_x != 0 || move_y != 0)
 			{
-				if  (current_time > (this.panning_region_time + 120))
+				// kill the velocity at the clamp (Parker play-test: a stuck
+				// ±1 here used to override the arrow keys after the band)
+				if (move_x != 0 && ((move_x==-1 && game.viewport_x<=0) || (move_x==1 && game.viewport_x>=this.max_movement.x)))
 				{
-					game.viewport_move_mouse_x = move_x;
-					game.viewport_move_mouse_y = move_y;
-					
-					//check if can move — and kill the persistent velocity at
-					//the clamp (Parker play-test: a stuck ±1 here used to
-					//override the arrow keys even after leaving the band)
-					if (move_x != 0 && ((move_x==-1 && game.viewport_x<=0) || (move_x==1 && game.viewport_x>=this.max_movement.x)))
-					{
-						move_x = 0;
-						game.viewport_move_mouse_x = 0;
-					}
-					if (move_y != 0 && ((move_y==-1 && game.viewport_y<=0) || (move_y==1 && game.viewport_y>=this.max_movement.y)))
-					{
-						move_y = 0;
-						game.viewport_move_mouse_y = 0;
-					}
-					
-					//Draw move pointer
+					move_x = 0;
+					game.viewport_move_mouse_x = 0;
+				}
+				if (move_y != 0 && ((move_y==-1 && game.viewport_y<=0) || (move_y==1 && game.viewport_y>=this.max_movement.y)))
+				{
+					move_y = 0;
+					game.viewport_move_mouse_y = 0;
+				}
+
+				//Draw move pointer — only when the canvas can see the cursor;
+				//over the sidebar/chrome the native cursor is showing anyway.
+				if (this.show_cursor)
+				{
 					if (move_x==0 && move_y==0)
 					{
 						if (game.viewport_move_mouse_y == -1)
@@ -231,12 +203,36 @@ var MousePointer = {
 							cur_icon = Cursor.NOPAN_R;
 						return this._drawCursor(current_time, cur_icon);
 					}
-					
+
 					return this._drawCursor(current_time, this.direction_to_cursor[(move_x+1)*4 + (move_y+1)]);
 				}
+				return;   // panning over chrome: velocity set, nothing to draw
 			}
-			else
-				this.panning_region_time = current_time;
+		}
+
+		if (!this.show_cursor)
+		{
+			this.panning_region_time = current_time;
+			return;
+		}
+
+		//Selection draw
+		if (this.is_selection)
+		{
+			var sel_size = this._getSelectionSize();
+
+			this.mouse_ctx.strokeStyle = '#fff';
+			this.mouse_ctx.lineWidth = 1;
+			this.mouse_ctx.strokeRect(
+				this.selection_start_pos.x - game.viewport_x,
+				this.selection_start_pos.y - game.viewport_y,
+				sel_size.width, sel_size.height);
+
+			if (Math.abs(sel_size.width)>3 || Math.abs(sel_size.height)>3)
+			{
+				this.mouse_ctx.drawImage(game.resources.get('cursors'), 0, 0, 17, 24, this.position.x, this.position.y, 17, 24);
+				return;
+			}
 		}
 		
 		var pos = this.getCellPosition(), ptype;
@@ -647,3 +643,12 @@ var MousePointer = {
 		return false;
 	}
 };
+// 2026-12-07 (D20b): window-level cursor tracking — bound once at load.
+// See the client field above for why (fullscreen sidebar blindness).
+if (!MousePointer._clientBound) {
+	MousePointer._clientBound = true;
+	document.addEventListener('mousemove', function (e) {
+		MousePointer.client.x = e.clientX;
+		MousePointer.client.y = e.clientY;
+	});
+}
