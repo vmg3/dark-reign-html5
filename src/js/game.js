@@ -569,18 +569,39 @@ function Game()
 			if (this.objects[unitid] !== undefined && this.objects[unitid].is_selected)
 				this.objects[unitid].drawSelection();
 		
-		//Round 4: On mouse selection
-		var mouse_pos = MousePointer.getCellPosition();
-		unitid = -1;
-		if (MapCell.isCorrectCord(mouse_pos.x, mouse_pos.y) && 
-				CurrentLevel.map_cells[mouse_pos.x][mouse_pos.y].fog>0
-		) {
-			unitid = MapCell.getSingleUserId(CurrentLevel.map_cells[mouse_pos.x][mouse_pos.y]);
-		}
+		//Round 4: On mouse hover. 2026-12-07 (z, D21): two fixes.
+		//a) The identity label now waits for GAMECONFIG.infoDelay (manual
+		//   p.34: "place the cursor over the unit for a second and a label
+		//   will appear") — sweeping the cursor across a base used to
+		//   strobe names. Bracket + health bar still show instantly.
+		//b) The hover used MousePointer.position even when the cursor was
+		//   over the sidebar/chrome, leaving the bracket + name STUCK on
+		//   the last touched object (Parker: "on hover seems disjointed").
+		//   Hover only while the canvas can see the cursor.
+		if (MousePointer.show_cursor)
+		{
+			var mouse_pos = MousePointer.getCellPosition();
+			unitid = -1;
+			if (MapCell.isCorrectCord(mouse_pos.x, mouse_pos.y) &&
+					CurrentLevel.map_cells[mouse_pos.x][mouse_pos.y].fog>0
+			) {
+				unitid = MapCell.getSingleUserId(CurrentLevel.map_cells[mouse_pos.x][mouse_pos.y]);
+			}
 
-		if (unitid != -1) {// && !this.objects[unitid].is_selected)
-			this.objects[unitid].drawSelection(true);
+			if (unitid != -1) {
+				if (this.hover_uid !== unitid)
+				{
+					this.hover_uid = unitid;
+					this.hover_since = Date.now();
+				}
+				this.objects[unitid].drawSelection(
+					(Date.now() - this.hover_since) >= GAMECONFIG.infoDelay);
+			}
+			else
+				this.hover_uid = -1;
 		}
+		else
+			this.hover_uid = -1;
 		
 		//Round 5: Update fog of war
 		InterfaceFogOfWar.redrawFog();

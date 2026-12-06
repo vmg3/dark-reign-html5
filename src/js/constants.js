@@ -70,7 +70,13 @@ var GAMECONFIG = {
 	// 2026-11-27 (z): EXPLORE learner mode (Parker: an 8-year-old should click
 	// and see what is going on). Set by launch hash suffix '-x' in game.js.
 	reveal: false,   // whole map visible: no shroud, no fog, enemy in plain sight
-	slow: false      // game runs at half speed
+	slow: false,     // game runs at half speed
+
+	// 2026-12-07 (z, D21): identity-label dwell, named after the original's
+	// InfoDelay user preference (ISO tactics.cfg). Manual p.34: "place the
+	// cursor over the unit for a second and a label will appear" — the port
+	// flashed the name instantly while the cursor swept across a base.
+	infoDelay: 800   // ms the cursor must rest on an object before its name shows
 };
 
 var game;

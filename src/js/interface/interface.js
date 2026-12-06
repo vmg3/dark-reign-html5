@@ -213,11 +213,16 @@ var InterfaceGUI = {
 		});
 		$('.unit-image').mouseover(function(event){
 			var cellid = $(this).parent('div').attr('data-cell');
-				
+
 			InterfaceConstructManager.cellPopupPrepere(cellid);
 
+			// 2026-12-07 (z, D21): anchor the popup to the SIDEBAR geometry
+			// instead of the 2013 magic number (left -= 392 assumed a
+			// 640px page where the panel sat at x=448+16). The popup canvas
+			// draws its content right-aligned, so parking its right edge
+			// just left of the sidebar works at any window size.
 			var position = MousePointer.getEventElementOffset(event, this)
-			position.left -= 392;
+			position.left = VIEWPORT_SIZE_X - RIGHT_FRAME_X - $('#cell_popup').width() - 6;
 			$('#cell_popup').css(position);
 			$('#cell_popup').show();
 		});
@@ -236,11 +241,12 @@ var InterfaceGUI = {
 			if ($(this).hasClass('disable'))
 				return;
 
-			var position = $(this).offset();
 			InterfaceConstructManager.upgradePopupPrepere();
 
+			// 2026-12-07 (z, D21): same sidebar-geometry anchor as above
+			// (was left -= 398).
 			var position = MousePointer.getEventElementOffset(event, this)
-			position.left -= 398;
+			position.left = VIEWPORT_SIZE_X - RIGHT_FRAME_X - $('#cell_popup').width() - 6;
 			$('#cell_popup').css(position);
 			$('#cell_popup').show();
 		});
