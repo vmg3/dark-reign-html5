@@ -61,6 +61,34 @@ var MousePointer = {
 		y: VIEWPORT_SIZE_Y
 	},
 
+	// 2026-12-07 (z): CSS pan cursors — in fullscreen the cursor can sit over
+	// the sidebar/chrome where the mouseview canvas can't draw, so the gold
+	// PANNING arrows (or the red NOPAN circle) are rendered to data-URLs
+	// from the cursors sheet and set on the body while a band is active.
+	_cssCursorCache: {},
+
+	_cssCursor: function (row)
+	{
+		var key = 'row' + row[0];
+		if (!this._cssCursorCache[key])
+		{
+			var img = game.resources.get('cursors');
+			if (!img || !img.width)
+				return null;
+			var c = document.createElement('canvas');
+			c.width = 32; c.height = 32;
+			c.getContext('2d').drawImage(img, 0, row[0] * 32, 32, 32, 0, 0, 32, 32);
+			this._cssCursorCache[key] = 'url(' + c.toDataURL() + ') 16 16, auto';
+		}
+		return this._cssCursorCache[key];
+	},
+
+	_setBodyCursor: function (row)
+	{
+		var css = row ? this._cssCursor(row) : null;
+		document.body.style.cursor = css || 'auto';
+	},
+
 	// 2026-12-07 (Parker fullscreen report): the canvas only sees the cursor
 	// over the MAP — in fullscreen the right/bottom SCREEN edges are covered
 	// by the sidebar/chrome, so those edge bands were dead (probed with a
@@ -201,10 +229,13 @@ var MousePointer = {
 					game.viewport_move_mouse_y = 0;
 				}
 
-				//Draw move pointer — only when the canvas can see the cursor;
-				//over the sidebar/chrome the native cursor is showing anyway.
+				//Draw move pointer — only when the canvas can see the cursor.
+				//Over the sidebar/chrome the gold arrow rides on the body via
+				//a CSS cursor rendered from the cursors sheet, so fullscreen
+				//panning shows it too (Parker remembered the zone cursor).
 				if (this.show_cursor)
 				{
+					this._setBodyCursor(null);
 					if (move_x==0 && move_y==0)
 					{
 						if (game.viewport_move_mouse_y == -1)
@@ -220,10 +251,17 @@ var MousePointer = {
 
 					return this._drawCursor(current_time, this.direction_to_cursor[(move_x+1)*4 + (move_y+1)]);
 				}
+
+				// canvas-blind (over chrome): the arrow follows via CSS
+				if (move_x != 0 || move_y != 0)
+					this._setBodyCursor(this.direction_to_cursor[(move_x+1)*4 + (move_y+1)]);
+				else
+					this._setBodyCursor(Cursor.NOPAN_R);
 				return;   // panning over chrome: velocity set, nothing to draw
 			}
 		}
 
+		this._setBodyCursor(null);
 		if (!this.show_cursor)
 		{
 			this.panning_region_time = current_time;
