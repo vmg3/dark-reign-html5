@@ -84,6 +84,12 @@ function AbstractBuilding()
 	
 	this.applyDamage = function(damage)
 	{
+		// 2026-12-06 (Parker): classic "darkinv" cheat — typed in-game or
+		// "!darkinv" over the command net (js/cheats.js). typeof guard keeps
+		// the node test harnesses (no cheats.js) safe.
+		if (typeof CHEATS !== 'undefined' && CHEATS.invincible && this.player == PLAYER_HUMAN)
+			return;
+
 		if (this.health <= 0)
 			return; //Already destroyed
 		

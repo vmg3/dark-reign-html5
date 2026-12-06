@@ -228,6 +228,19 @@
 				say('all red idle units halted (' + all.length + ')');
 				break;
 			}
+
+			// 2026-12-06 (Parker): the classic 1997 codes over the wire —
+			// handy for remote players on the relay. Same surface as typing
+			// them in-game (js/cheats.js).
+			case 'darkpower':
+				if (window.DRCheats) DRCheats.fullPower();
+				break;
+			case 'darkinv':
+				if (window.DRCheats) DRCheats.toggleInv();
+				break;
+			case 'dark20000':
+				if (window.DRCheats) DRCheats.addCredits();
+				break;
 		}
 	}
 
