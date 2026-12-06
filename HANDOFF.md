@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 26c15c1 (D20b fullscreen edges + D21 hover pass + D22 route lines/modifiers) — 2026-12-07. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: 879c9c7 (D20b + UI-yield refinement) — 2026-12-07. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
@@ -111,6 +111,12 @@ failure — use it before every handoff.
 
 ## 2026-12-07 rounds (z): fullscreen edges, hover, routes, modifiers
 
+- D20b refinement (879c9c7): edge panning YIELDS to interactive UI —
+  one elementFromPoint check per frame while in a band. Build cells,
+  toolbar, minimap, meters, buttons = no pan (both bars stay usable at
+  the screen edges); dead panel art and open map at the edges = pan.
+  Verified via the probe: build cell in band no-pan, dead art pan,
+  toolbar no-pan, map edges pan.
 - D20b (45f5449): FULLSCREEN EDGE SCROLL. Kiosk-Chrome probe
   (scripts/edge-probe.js) proved the canvas never sees the cursor over
   the sidebar — and in fullscreen the sidebar covers the right/bottom
