@@ -909,7 +909,11 @@ AbstractBuilding.canBuild = function(obj, x, y, unit)
 
 AbstractBuilding.loadResources = function(obj)
 {
-	var img_path = 'images/buildings/' + CurrentLevel.theme + '/' + obj.res_key + '/';
+	// 2026-12-06 (z, D18b): art_map picks the theme directory that actually
+	// holds this building's art — no guaranteed-404 first try, no fallback
+	// hop. Unknown keys keep the old behaviour (themed path + loader
+	// fallback chain).
+	var img_path = buildingArtDir(obj.res_key);
 	
 	game.resources.addImage(obj.res_key, img_path + 'sprite.png', obj.res_multicolor);
 	

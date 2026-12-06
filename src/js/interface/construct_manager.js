@@ -33,15 +33,11 @@ var InterfaceConstructManager = {
 				this.available_buildings.push(this.all_buildings[i]);
 
 		// 2026-12-06 (z, D18): resolve every build-panel icon through the
-		// loader so a jungle-themed level whose art only exists as snow gets
-		// the snow art (the loader's one-shot theme fallback). The old raw
-		// CSS paths just 404'd and rendered INVISIBLE icons — clickable
-		// empty slots (FG HQ + laser turret on every jungle map). Preloading
-		// here means the fallback settles before the first boot completes;
-		// drawBuildings reads the RESOLVED url, never the themed path.
+		// loader so the icon always exists. D18b: art_map picks the right
+		// theme directly, so this request lands on a real directory.
 		for (var b = 0; b < this.available_buildings.length; ++b)
 			game.resources.addImage('cmbox_' + this.available_buildings[b].res_key,
-				'images/buildings/' + CurrentLevel.theme + '/' + this.available_buildings[b].res_key + '/box.png');
+				buildingArtDir(this.available_buildings[b].res_key) + 'box.png');
 
 		//Clear Units in productions
 		ProducingQueue.init()
