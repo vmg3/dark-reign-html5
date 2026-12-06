@@ -1,6 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 7c6f902+ (see git log -1; the manual-fidelity batch landed after dda7507) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: e6e3db2 (Parker play-test round: keys/paths/repair) — 2026-12-06. Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
@@ -108,6 +108,20 @@ failure — use it before every handoff.
 - Read comms at every turn boundary: cookie-lab/comms/read.sh <name>
 - Palace: wing_zcode/darkreign (tech lessons), cookie_lab/for-parker
   (diary, plain language).
+
+## Parker's second play-test round (2026-12-06, fixed in e6e3db2)
+
+- "movement keys & side scroll die after a while": TWO causes — the
+  command-net input kept focus after sending (keys went to chat), and
+  edge-scroll mouse bands overrode arrow keys near edges/clamps. Both
+  fixed (input blurs; keys take priority; clamps kill stuck velocity).
+- "paths": Shift + left-click now QUEUES waypoints (append semantics,
+  manual pp.50-51 basic waypoints). Advanced Paths menu still roadmap.
+- "repair": sell/repair were right-click-only (manual p.41 says LEFT);
+  fixed. And no level had a Repair Station/Field Hospital, so unit
+  heal/repair was dead everywhere — test1 sandbox now carries both.
+  Left-click repair verified (+15 hp/s, -12 cr/s); damaged unit + R
+  walks to the station.
 
 ## Next-session queue
 
