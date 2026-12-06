@@ -1,4 +1,37 @@
 
+## 2026-12-07 (z) — D20b/D21/D22: fullscreen edges, hover, route lines, the original's modifiers
+
+- FULLSCREEN EDGE SCROLL (D20b): kiosk-Chrome probe (new
+  scripts/edge-probe.js — real input at exact screen coords) proved the
+  canvas NEVER sees the cursor over the sidebar, and in fullscreen the
+  sidebar covers the right/bottom screen edges. Bands now work in
+  WINDOW space via window-level cursor tracking; velocity is written
+  unconditionally (no more stuck ±1); run() dropped the show_cursor
+  gate. Verified: right@W-1 pans over the sidebar; bottom/left/full
+  clamps hold. Tool: node scripts/edge-probe.js [level].
+- HOVER PASS (D21): identity label waits GAMECONFIG.infoDelay (800ms,
+  named after the original's InfoDelay; manual p.34 dwell) — bracket
+  and health bar still instant; the stuck bracket on sidebar-hover is
+  gone; build-panel + upgrade popups anchor to sidebar geometry (2013
+  magic offsets retired).
+- ROUTE LINES (D22): selected units draw their queued route — yellow
+  dots per cell, ring at the destination (Parker remembered right; the
+  ISO's DKREIGN.EXE tracks o->trail.waypoint per unit). Verified append
+  on fly units (4 -> 8 through the waypoint).
+- SELECTION MODIFIERS (from the "last-minute goodies" doc Parker dug
+  up — now the spec): Shift+click a UNIT adds to selection (shift on
+  ground queues waypoints; they coexist). Shift+drag merges.
+  Alt+click = type on screen; Alt+Ctrl+click = entire map; Alt+drag =
+  type-filtered box; E gains Alt (type) and Ctrl (map) variants;
+  Alt+N type-cycle; Shift+group# selects and jumps; U upgrades the
+  selected building; V logs the version; Ctrl+Shift+Q quits to menu;
+  Ctrl/Shift+keypad0-9 are map bookmarks.
+- ISO FIDELITY: GENERAL.TXT SetHealSpeed(15) — HEAL_SPEED 23 -> 15.
+- FIELD MANUAL refreshed: modifiers, waypoint queueing, route dots,
+  repair/refund flow, hover dwell, all new keys, cheat codes.
+Cache-busts: mouse.js 20261206f, game.js 20261206e, interface.js
+20261206g, constants.js 20261206a.
+
 ## 2026-12-06c (z) — Parker play-test round ("paths and repair... movement keys die after a while")
 
 Three live reports, three root causes:
