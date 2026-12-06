@@ -398,21 +398,23 @@ var MousePointer = {
 		}
 	},
 		
-	selectionStop: function(shift_key)
+	selectionStop: function(mods)
 	{
+		mods = mods || {};
+		var shift_key = !!mods.shift;
 		var pos = this.getCellPosition(), unitid;
-		
+
 		this.is_selection = false;
-		
+
 		if (!MapCell.isCorrectCord(pos.x, pos.y))
 			return;
-		
-		// 2026-12-06 (Parker play-test: "repair has issues"): the manual
-		// (p.41) is explicit — pick the Sell / Repair button and LEFT-click
-		// the building. The 2013 port only handled these states in the
-		// RIGHT-click switch, so a left click just re-selected the target.
-		// Handle the tool states here, before any selection logic, and eat
-		// the click so sell/repair never doubles as select.
+
+		// 2026-12-07 (z, D21): the manual (p.41) is explicit — pick the
+		// Sell / Repair button and LEFT-click the building. The 2013 port
+		// only handled these states in the RIGHT-click switch, so a left
+		// click just re-selected the target. Handle the tool states here,
+		// before any selection logic, and eat the click so sell/repair
+		// never doubles as select.
 		switch (game.action_state)
 		{
 			case ACTION_STATE_SELL:
@@ -424,7 +426,7 @@ var MousePointer = {
 					game.objects[CurrentLevel.map_cells[pos.x][pos.y].building].repair();
 				return;
 		}
-		
+
 		switch (game.action_state)
 		{
 			case ACTION_STATE_NONE:
@@ -447,7 +449,7 @@ var MousePointer = {
 								CurrentLevel.map_cells[pos.x][pos.y].type==CELL_TYPE_EMPTY)
 							{
 								// 2026-12-06: shift queues a waypoint here too
-								game.moveSelectedUnits(pos, shift_key);
+								game.moveSelectedUnits(pos, mods && mods.shift);
 								return;
 							}
 							
@@ -563,14 +565,15 @@ var MousePointer = {
 					
 					//Move or select unit — 2026-12-06: shift = queue a
 					//waypoint instead of replacing the route (manual pp.50-51)
-					game.onClick('left', shift_key);
+					//2026-12-07: mods carry the selection modifiers through
+					game.onClick('left', shift_key, mods);
 				}
 				else
 				{
-					var start_x = Math.floor(this.selection_start_pos.x/CELL_SIZE), 
+					var start_x = Math.floor(this.selection_start_pos.x/CELL_SIZE),
 						start_y = Math.floor(this.selection_start_pos.y/CELL_SIZE);
 
-					game.regionSelect(Math.min(start_x, pos.x), Math.min(start_y, pos.y), Math.max(start_x, pos.x), Math.max(start_y, pos.y));
+					game.regionSelect(Math.min(start_x, pos.x), Math.min(start_y, pos.y), Math.max(start_x, pos.x), Math.max(start_y, pos.y), mods);
 				}
 				break;
 			

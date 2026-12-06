@@ -283,7 +283,8 @@ var InterfaceGUI = {
 				(event.touches && event.touches.length <= 1)
 			) {
 				MousePointer.getEventPosition(event, this)
-				MousePointer.selectionStop(event.shiftKey);
+				// 2026-12-07 (D22): full modifier set through to selection
+				MousePointer.selectionStop({ shift: event.shiftKey, alt: event.altKey, ctrl: event.ctrlKey });
 			}
 		});
 		$('#mouseview').on('mouseout pointerleave pointerout touchcancel', function(){
@@ -442,6 +443,24 @@ var InterfaceGUI = {
 				case 57: //9
 					if (event.ctrlKey)
 						game.createTacticalGroup(event.which - 48);
+					else if (event.shiftKey)
+					{
+						// 2026-12-07 (z, D22): the original's shift+group#
+						// selects the group and jumps the view to its first
+						// unit (last-minute goodies doc).
+						game.selectTacticalGroup(event.which - 48);
+						if (game.selected_objects.length > 0)
+						{
+							var gu = game.objects[game.selected_objects[0]];
+							if (gu && gu.getCell)
+							{
+								var guc = gu.getCell();
+								game.moveViewport(
+									guc.x - (VIEWPORT_SIZE_X - RIGHT_FRAME_X) / 2 / CELL_SIZE,
+									guc.y - (VIEWPORT_SIZE_Y - TOP_BAR_Y) / 2 / CELL_SIZE, false);
+							}
+						}
+					}
 					else
 						game.selectTacticalGroup(event.which - 48);
 					break;
@@ -477,13 +496,16 @@ var InterfaceGUI = {
 					}
 					break;
 
-				case 78: //n - select next unit
+				case 78: //n - select next unit; alt = step through the CURRENT
+				         //selection's type (original alt-N)
 					var next_units = [];
+					var want_proto = (event.altKey && game.selected_objects.length > 0 && game.objects[game.selected_objects[0]]) ? game.objects[game.selected_objects[0]]._proto : null;
 					for (var nu_i in game.objects)
 					{
 						var nu = game.objects[nu_i];
-						if (nu && !nu.is_building && !nu.is_effect && nu.player == PLAYER_HUMAN && nu.canBeSelected())
-							next_units.push(nu);
+						if (nu && !nu.is_building && !nu.is_effect && nu.player == PLAYER_HUMAN && nu.canBeSelected() && nu.health > 0)
+							if (!want_proto || nu._proto === want_proto)
+								next_units.push(nu);
 					}
 					if (next_units.length)
 					{
@@ -500,13 +522,14 @@ var InterfaceGUI = {
 					}
 					break;
 
-				case 69: //e - select all your units on screen
-					var sel_x1 = Math.floor(game.viewport_x / CELL_SIZE),
-					    sel_y1 = Math.floor(game.viewport_y / CELL_SIZE);
-					game.regionSelect(
-						sel_x1, sel_y1,
-						sel_x1 + Math.floor((VIEWPORT_SIZE_X - RIGHT_FRAME_X) / CELL_SIZE),
-						sel_y1 + Math.floor((VIEWPORT_SIZE_Y - TOP_BAR_Y) / CELL_SIZE));
+				case 69: //e - select all your units on screen; ctrl = entire
+				         //map; alt = only the first selected unit's type
+				         //(original modifier combos)
+					var e_type = (event.altKey && game.selected_objects.length > 0 && game.objects[game.selected_objects[0]]) ? game.objects[game.selected_objects[0]]._proto : null;
+					if (event.ctrlKey)
+						game.selectAllUnits(e_type);
+					else
+						game.regionSelect(1, 1, CurrentLevel.size.x - 2, CurrentLevel.size.y - 2, { alt: event.altKey });
 					break;
 
 				case 82: //r - send damaged selected units to repair/heal
@@ -531,6 +554,43 @@ var InterfaceGUI = {
 								rp.orderFix(stn, (rp_i == 0));
 						}
 					}
+					break;
+
+				case 85: //u - upgrade the selected building (speed-freak key,
+				         //original goodies doc)
+					if (game.selected_info.is_building)
+						game.buildingUpgrade();
+					break;
+
+				case 86: //v - version string (original kept it in)
+					console.info('Dark Reign HTML5 — revival fork, HEAD ' + '2026-12-07 (D22), lane z/zcode-desktop');
+					break;
+
+				// 2026-12-07 (z, D22): keypad map bookmarks — ctrl-# saves the
+				// view, shift-# recalls it (original last-minute goodies).
+				case 96: case 97: case 98: case 99: case 100:
+				case 101: case 102: case 103: case 104: case 105:
+					var bm_i = event.which - 96;
+					game.map_bookmarks = game.map_bookmarks || {};
+					if (event.ctrlKey)
+					{
+						game.map_bookmarks[bm_i] = { x: game.viewport_x, y: game.viewport_y };
+						console.info('map bookmark ' + bm_i + ' saved');
+					}
+					else if (event.shiftKey && game.map_bookmarks[bm_i])
+					{
+						game.moveViewport(
+							game.map_bookmarks[bm_i].x / CELL_SIZE,
+							game.map_bookmarks[bm_i].y / CELL_SIZE, false);
+					}
+					break;
+
+				case 81: //ctrl-shift-q - straight back to the menu (original
+				         //ctrl-shift-Q = exit to OS)
+					if (event.ctrlKey && event.shiftKey)
+						location.href = 'menu.html';
+					else
+						prevent = false;
 					break;
 
 				default:

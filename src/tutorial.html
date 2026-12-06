@@ -88,24 +88,49 @@
   <table>
     <tr><td class="k"><span class="mouse">LEFT CLICK</span></td><td>Select a unit or building.</td></tr>
     <tr><td class="k"><span class="mouse">LEFT DRAG</span></td><td>Selection box — grab a whole group.</td></tr>
+    <tr><td class="k"><span class="mouse">SHIFT CLICK (unit)</span></td><td><b>Add</b> to the current selection (click or drag).</td></tr>
+    <tr><td class="k"><span class="mouse">SHIFT CLICK (ground)</span></td><td><b>Queue a waypoint</b> — the selected unit(s) route through it. Yellow dots show the queued route; the ring is the destination.</td></tr>
     <tr><td class="k"><span class="mouse">RIGHT CLICK</span></td><td>Order: move / attack / build-resume, depending on target.</td></tr>
+    <tr><td class="k"><span class="mouse">ALT CLICK (unit)</span></td><td>Select every unit of that type <b>on screen</b>.</td></tr>
+    <tr><td class="k"><span class="mouse">ALT+CTRL CLICK</span></td><td>Select every unit of that type <b>on the entire map</b>.</td></tr>
+    <tr><td class="k"><span class="mouse">ALT DRAG</span></td><td>Type-filtered selection box — only the first selected unit's type.</td></tr>
+    <tr><td class="k"><span class="mouse">REPAIR / SELL CURSOR</span></td><td><b>Left-click</b> the building to repair or demolish it (repair bills credits as it works).</td></tr>
     <tr><td class="k"><span class="mouse">SIDEBAR CELL — LEFT</span></td><td>Queue that building or unit.</td></tr>
-    <tr><td class="k"><span class="mouse">SIDEBAR CELL — RIGHT</span></td><td>Alternate action (e.g. queue-per-click helpers).</td></tr>
-    <tr><td class="k"><span class="mouse">HOVER CELL</span></td><td>Info popup: cost, stats, description.</td></tr>
+    <tr><td class="k"><span class="mouse">SIDEBAR CELL — RIGHT</span></td><td>Pause / resume production. When paused, right-click cancels — credits already spent are refunded. <kbd>SHIFT</kbd>+right-click cancels that unit's whole queue.</td></tr>
+    <tr><td class="k"><span class="mouse">HOVER CELL</span></td><td>Info popup: cost, stats, prerequisites (red = still missing).</td></tr>
+    <tr><td class="k"><span class="mouse">HOVER UNIT</span></td><td>Bracket + health bar instantly; hold still ~1s and the name appears.</td></tr>
   </table>
 
   <h2>KEYS</h2>
   <table>
-    <tr><td class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd></td><td>Scroll the camera. (Or push the viewport edge with the mouse.)</td></tr>
+    <tr><td class="k"><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd></td><td>Scroll the camera. (Or push the viewport/screen edge with the mouse — works in fullscreen too, even over the sidebar.)</td></tr>
     <tr><td class="k"><kbd>ESC</kbd></td><td>Cancel the current placement / selected order button.</td></tr>
     <tr><td class="k"><kbd>0</kbd>–<kbd>9</kbd></td><td>Select tactical group 0–9.</td></tr>
     <tr><td class="k"><kbd>CTRL</kbd>+<kbd>0</kbd>–<kbd>9</kbd></td><td>Assign selected units as tactical group 0–9.</td></tr>
+    <tr><td class="k"><kbd>SHIFT</kbd>+<kbd>0</kbd>–<kbd>9</kbd></td><td>Select the group <b>and jump the view</b> to its first unit.</td></tr>
     <tr><td class="k"><kbd>A</kbd></td><td>Attack-move state — advance and engage on sight.</td></tr>
     <tr><td class="k"><kbd>S</kbd></td><td>Stop selected units where they stand.</td></tr>
     <tr><td class="k"><kbd>P</kbd></td><td>Pause / unpause. The war can wait. Read the map.</td></tr>
     <tr><td class="k"><kbd>M</kbd></td><td>Music on/off.</td></tr>
+    <tr><td class="k"><kbd>H</kbd></td><td>Centre the view on your Headquarters.</td></tr>
+    <tr><td class="k"><kbd>N</kbd></td><td>Select your next unit (view follows). <kbd>ALT</kbd>+<kbd>N</kbd> steps through the current unit's type only.</td></tr>
+    <tr><td class="k"><kbd>E</kbd></td><td>Select all your units <b>on screen</b>. <kbd>ALT</kbd>+<kbd>E</kbd> = only the first selected type; <kbd>CTRL</kbd>+<kbd>E</kbd> = the entire map.</td></tr>
+    <tr><td class="k"><kbd>R</kbd></td><td>Send damaged selected units to the nearest Repair Station / Field Hospital.</td></tr>
+    <tr><td class="k"><kbd>U</kbd></td><td>Upgrade the selected building (same as the Upgrade button).</td></tr>
+    <tr><td class="k"><kbd>CTRL</kbd>+<kbd>keypad 0–9</kbd></td><td>Save a map bookmark at the current view.</td></tr>
+    <tr><td class="k"><kbd>SHIFT</kbd>+<kbd>keypad 0–9</kbd></td><td>Jump back to a saved bookmark.</td></tr>
     <tr><td class="k"><kbd>`</kbd> (tilde)</td><td>Open/close the <b>COMMAND NET</b> chat console. <kbd>ENTER</kbd> sends.</td></tr>
+    <tr><td class="k"><kbd>F1</kbd></td><td>This manual.</td></tr>
+    <tr><td class="k"><kbd>SHIFT</kbd> <kbd>ALT</kbd> <kbd>CTRL</kbd> + any key above</td><td>Where noted, these modifier combos stack (the original's "last-minute goodies").</td></tr>
   </table>
+
+  <h2>CHEAT CODES (the 1997 originals)</h2>
+  <div class="card">
+    Type <kbd>S</kbd><kbd>S</kbd> to open a 12-second cheat window, then:
+    <b class="g">darkpower</b> (full power) · <b class="g">darkinv</b> (invincibility toggle) ·
+    <b class="g">dark20000</b> (+20,000 credits). The window closes itself, so your hotkeys always come back.
+    The codes also work over the command net: <b>!darkpower</b> / <b>!darkinv</b> / <b>!dark20000</b>.
+  </div>
 
   <h2>THE SIDEBAR</h2>
   <table>

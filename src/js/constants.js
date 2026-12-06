@@ -17,7 +17,7 @@ var PANNING_FIELD_SIZE = 30;
 var RUNS_PER_SECOND = 50;
 var ANIMATION_SPEED = 50; //mspf
 
-var HEAL_SPEED = 23;
+var HEAL_SPEED = 15; // 2026-12-07 (z, D22): fidelity — the ISO's GENERAL.TXT says SetHealSpeed(15); the port had drifted to 23
 
 var BUILDING_REPAIR_SPEED = 15;
 var BUILDING_REPAIR_COST = 12;

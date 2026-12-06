@@ -569,6 +569,38 @@ function Game()
 			if (this.objects[unitid] !== undefined && this.objects[unitid].is_selected)
 				this.objects[unitid].drawSelection();
 		
+		//Round 3.5: queued-route lines for selected units (2026-12-07, z,
+		//D22 — Parker: "with paths there were lines drawn on the screen from
+		//memory"). The original rendered each unit's waypoint trail as
+		//lines on the map (o->trail.waypoint in DKREIGN.EXE); the port
+		//queued routes invisibly, so Shift+click chains flew blind. Draw
+		//small dots per queued cell + a ring at the destination. Skipped
+		//for large groups (spaghetti guard) and never for buildings.
+		if (this.selected_objects.length > 0 && this.selected_objects.length <= 12)
+		{
+			var vctx = this.viewport_ctx;
+			for (var r_i in this.selected_objects)
+			{
+				var r_u = this.objects[this.selected_objects[r_i]];
+				if (!r_u || r_u.is_building || r_u.is_effect || !r_u.move_path || r_u.move_path.length === 0)
+					continue;
+
+				vctx.fillStyle = 'rgba(255, 210, 60, 0.5)';
+				for (var r_p = 0; r_p < r_u.move_path.length; ++r_p)
+				{
+					var r_c = r_u.move_path[r_p];
+					vctx.fillRect(r_c.x * CELL_SIZE + 10 - this.viewport_x, r_c.y * CELL_SIZE + 10 - this.viewport_y, 4, 4);
+				}
+
+				var r_d = r_u.move_path[r_u.move_path.length - 1];
+				vctx.strokeStyle = 'rgba(255, 210, 60, 0.9)';
+				vctx.lineWidth = 1;
+				vctx.beginPath();
+				vctx.arc(r_d.x * CELL_SIZE + 12 - this.viewport_x, r_d.y * CELL_SIZE + 12 - this.viewport_y, 7, 0, Math.PI * 2);
+				vctx.stroke();
+			}
+		}
+
 		//Round 4: On mouse hover. 2026-12-07 (z, D21): two fixes.
 		//a) The identity label now waits for GAMECONFIG.infoDelay (manual
 		//   p.34: "place the cursor over the unit for a second and a label
@@ -730,16 +762,38 @@ function Game()
 		this.moveViewport(realx, realy, false);
 	};
 	
-	this.onClick = function(button, queue)
+	this.onClick = function(button, queue, mods)
 	{
 		var pos = MousePointer.getCellPosition();
-		
+
 		if (button == 'left')
 		{
 			var cunit = MapCell.isFogged(pos) ? -1 : MapCell.getSingleUserId(CurrentLevel.map_cells[pos.x][pos.y]);
-			if ((cunit !== -1) && this.objects[cunit].canBeSelected())
-				this.regionSelect(pos.x, pos.y, pos.x, pos.y);
-			
+			if (cunit !== -1)
+			{
+				// 2026-12-07 (z, D22): the original's selection modifiers
+				// (last-minute goodies doc). Alt+click = all of that type on
+				// screen; Alt+Ctrl+click = entire map. Shift+click = add to
+				// selection. Plain click still replaces.
+				if (mods && mods.alt)
+				{
+					this.selectSameType(this.objects[cunit], !(mods.ctrl));
+					return;
+				}
+				if (mods && mods.shift)
+				{
+					if (this.objects[cunit].canBeSelected() && this.selected_objects.indexOf(cunit) === -1)
+					{
+						this.objects[cunit].select(true, true);
+						this.selected_objects.push(cunit);
+						this.rebuildSelectionInfo();
+					}
+					return;
+				}
+				if (this.objects[cunit].canBeSelected())
+					this.regionSelect(pos.x, pos.y, pos.x, pos.y);
+			}
+
 			//If not new selection move selected units
 			if (cunit==-1 && this.selected_objects.length>0 && !this.selected_info.is_building)
 				this.moveSelectedUnits(pos, queue);
@@ -768,12 +822,23 @@ function Game()
 			this.objects[this.selected_objects[i]].orderMove(pos.x, pos.y, (i==0), queue);
 	};
 	
-	this.regionSelect = function (x1, y1, x2, y2)
+	this.regionSelect = function (x1, y1, x2, y2, mods)
 	{
 		var x, y, cur_unit, play_sound = true;
-		
-		this._deselectUnits();
-		
+
+		// 2026-12-07 (z, D22): selection modifiers. Shift = ADD to the
+		// current selection. Alt = filter the box to the first selected
+		// unit's type (the original's alt-drag; also lets towers be
+		// group-selected, which plain box select excludes).
+		var add = !!(mods && mods.shift);
+		var typeFilter = null;
+		if (mods && mods.alt && this.selected_objects.length > 0)
+			typeFilter = this.objects[this.selected_objects[0]]._proto;
+		var filterIsBuilding = !!(typeFilter && this.objects[this.selected_objects[0]] && this.objects[this.selected_objects[0]].is_building);
+
+		if (!add)
+			this._deselectUnits();
+
 		//Select units
 		for (x=x1; x<=x2; ++x)
 			for (y=y1; y<=y2; ++y)
@@ -782,17 +847,68 @@ function Game()
 								MapCell.getSingleUserId(CurrentLevel.map_cells[x][y]);
 				if ((cur_unit !== -1) && this.objects[cur_unit].canBeSelected())
 				{
-					//Do not select buildings on multiselect
-					if (this.objects[cur_unit].is_building && (x1!=x2 || y1!=y2))
+					if (typeFilter && this.objects[cur_unit]._proto !== typeFilter)
 						continue;
-					
+					//Do not select buildings on multiselect (unless an
+					//alt-filter explicitly asked for a building type)
+					if (this.objects[cur_unit].is_building && (x1!=x2 || y1!=y2) && !filterIsBuilding)
+						continue;
+					if (add && this.selected_objects.indexOf(cur_unit) !== -1)
+						continue;
+
 					this.objects[cur_unit].select(true, play_sound);
 					play_sound = false;
-					
+
 					this.selected_objects.push(cur_unit);
 				}
 			}
-		
+
+		this.rebuildSelectionInfo();
+	};
+
+	// 2026-12-07 (z, D22): select every friendly unit of a type — screen
+	// scope or entire map (the original's alt-click / alt-ctrl-click).
+	this.selectSameType = function (unit, on_screen_only)
+	{
+		var proto = unit._proto;
+		var sx = this.viewport_x, sy = this.viewport_y;
+
+		this._deselectUnits();
+		for (var i in this.objects)
+		{
+			var o = this.objects[i];
+			if (!o || o.is_effect || o.is_building || o.player !== unit.player || o.health <= 0)
+				continue;
+			if (o._proto !== proto || !o.canBeSelected())
+				continue;
+			if (on_screen_only)
+			{
+				var c = o.getCell();
+				if (c.x * CELL_SIZE < sx - CELL_SIZE || c.x * CELL_SIZE > sx + VIEWPORT_SIZE_X - RIGHT_FRAME_X ||
+				    c.y * CELL_SIZE < sy - CELL_SIZE || c.y * CELL_SIZE > sy + VIEWPORT_SIZE_Y - TOP_BAR_Y)
+					continue;
+			}
+			o.select(true, this.selected_objects.length === 0);
+			this.selected_objects.push(o.uid);
+		}
+		this.rebuildSelectionInfo();
+	};
+
+	// 2026-12-07 (z, D22): every friendly unit on the entire map, optionally
+	// filtered to a type (the original's ctrl-E / alt-ctrl-E).
+	this.selectAllUnits = function (typeFilter)
+	{
+		this._deselectUnits();
+		for (var i in this.objects)
+		{
+			var o = this.objects[i];
+			if (!o || o.is_effect || o.is_building || o.player !== PLAYER_HUMAN || o.health <= 0)
+				continue;
+			if (typeFilter && o._proto !== typeFilter)
+				continue;
+			o.select(true, this.selected_objects.length === 0);
+			this.selected_objects.push(o.uid);
+		}
 		this.rebuildSelectionInfo();
 	};
 	
