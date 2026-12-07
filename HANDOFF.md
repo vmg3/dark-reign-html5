@@ -1,12 +1,23 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 21f4845 (right band deepened to 48px, PANNING_FIELD_RIGHT) — 2026-12-07. Pointer lags HEAD by exactly one commit by construction Pointer lags HEAD by exactly one commit by construction — always confirm with `git log -1`. Verify against `git log -1 --oneline`
+CURRENT: d0af36a (D23: power-as-gameplay — bolt button works, under-power penalties) — 2026-12-07 evening.
+Pointer lags HEAD by exactly one commit by construction — always confirm with
+`git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
 "diving in from <hash>". Two-versions-back anchoring is a known house
 failure mode (Parker: "we all do it then go oh shit"); the callout
 makes a stale base visible immediately. See DECISIONS.md D13.
+
+NOTE 2026-12-07 evening: the previous session ended abruptly mid-D23 —
+eight modified files sat uncommitted. Found that way, suites + boot-smoke
+run green on the diff as-found (one comment typo fixed), committed as
+d0af36a. Relay restarted (it had died, as it does). OPEN EYEBALL: nobody
+has clicked the bolt button in-game yet — Parker: bolt -> click a Taelon
+gen, expect dimmed sprite, POWERED DOWN tag, minimap dim, production
+crawl. One thing the next feature slice may want: a keyboard shortcut
+for the bolt (manual implies one; not wired).
 
 State: TREE CLEAN, everything committed, all suites green
 (node scripts/test-strategy.js / test-upgrades.js / test-economy.js /
