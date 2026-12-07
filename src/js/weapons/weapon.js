@@ -22,8 +22,14 @@ function WeaponHolder(config_name)
 	};
 	
 	this.getDelayState = function()
-	{	
-		var delay = (performance.now() - last_shoot) / config.firedelay;
+	{
+		// 2026-12-07 (z, D23): manual p.41 — defensive structures fire more
+		// slowly when their side is under power. Buildings only; field
+		// units have their own power plants in-fiction.
+		var factor = 1;
+		if (unit.is_building && game.players[unit.player].energyLow())
+			factor = LOW_POWER_FIRE_FACTOR;
+		var delay = (performance.now() - last_shoot) / (config.firedelay * factor);
 		return delay;
 	};
 	

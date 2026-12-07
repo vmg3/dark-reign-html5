@@ -21,6 +21,11 @@ var PANNING_FIELD_SIZE = 30;
 // every clickable thing usable. Tunable: bump it if you want more reach.
 var PANNING_FIELD_RIGHT = 48;
 
+// 2026-12-07 (z, D23): manual p.41 — under-powered penalties. Production
+// runs at half rate and defensive structures take twice as long to refire.
+var LOW_POWER_PRODUCTION_FACTOR = 0.5;
+var LOW_POWER_FIRE_FACTOR = 2;
+
 var RUNS_PER_SECOND = 50;
 var ANIMATION_SPEED = 50; //mspf
 

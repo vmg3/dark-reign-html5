@@ -115,12 +115,17 @@ var ProducingQueue = {
 					this._buildingDisapear(i);
 					return;
 				}
-				
+
+				// 2026-12-07 (z, D23): a powered-down facility produces
+				// nothing — the queue waits until it's re-powered.
+				if (game.objects[i].powered_down)
+					continue;
+
 				var step, money, obj = this._queue[i][0];
-				
+
 				if (obj.producing_paused)
 					continue;
-				
+
 				if (game.objects[i].state == BUILDING_STATE_PRODUCING)
 				{
 					if (game.debug.quick_build || (obj.producing_progress >= obj.construction_time))
@@ -128,24 +133,29 @@ var ProducingQueue = {
 						obj.producing_count--;
 						obj.producing_progress = 0;
 						this._queue[i].shift();
-						
+
 						game.objects[i].produce(obj);
-						
+
 						if (this._queue[i].length == 0)
 							game.objects[i].state = BUILDING_STATE_NORMAL;
-						
+
 						continue;
 					}
-					
+
 					step = Math.min(1, obj.construction_time - obj.producing_progress);
 					money = step * (obj.cost / obj.construction_time);
-					
-					// 2026-11-29 (D10): charge whoever queued the unit
+
+					// 2026-12-07 (z, D23): manual p.41 — "your units are
+					// produced slowly" when the base is under power. Half
+					// rate; the credit drain slows to match.
 					var payer = game.players[obj.producing_player || PLAYER_HUMAN];
-					
+					if (payer.energyLow())
+						step *= LOW_POWER_PRODUCTION_FACTOR;
+
+					// 2026-11-29 (D10): charge whoever queued the unit
 					if (!payer.haveEnoughMoney(money))
 						continue;
-						
+
 					payer.decMoney(money);
 					obj.producing_progress += step;
 				}

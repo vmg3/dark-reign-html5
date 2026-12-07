@@ -469,6 +469,20 @@ var MousePointer = {
 		// never doubles as select.
 		switch (game.action_state)
 		{
+			// 2026-12-07 (z, D23): POWER UP/DOWN — the lightning-bolt button
+			// (manual p.42). Left-click one of YOUR built buildings to
+			// toggle: powered-down sheds its energy draw, pauses production,
+			// weapons go dark and the building renders dimmed.
+			case ACTION_STATE_POWER:
+				if (CurrentLevel.map_cells[pos.x][pos.y].building != -1)
+				{
+					var pd = game.objects[CurrentLevel.map_cells[pos.x][pos.y].building];
+					if (pd.player == PLAYER_HUMAN && pd.togglePowerCheck && pd.togglePowerCheck())
+						pd.togglePower();
+					else
+						game.resources.play('cant_build');
+				}
+				return;
 			case ACTION_STATE_SELL:
 				if (CurrentLevel.map_cells[pos.x][pos.y].building != -1)
 					game.objects[CurrentLevel.map_cells[pos.x][pos.y].building].sell();

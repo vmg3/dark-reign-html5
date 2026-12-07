@@ -57,11 +57,17 @@ function ObjectDraw()
 	{
 		const resource = game.resources.get(element.res_key)
 		if (resource) {
+			// 2026-12-07 (z, D23): optional per-element alpha (powered-down
+			// buildings render dimmed; reusable for future fade effects).
+			if (element.alpha !== undefined && element.alpha < 1)
+				game.viewport_ctx.globalAlpha = element.alpha;
 			game.viewport_ctx.drawImage(
-				resource, 
-				element.src_x, element.src_y, element.src_width, element.src_height, 
+				resource,
+				element.src_x, element.src_y, element.src_width, element.src_height,
 				element.x, element.y, element.src_width, element.src_height
 			);
+			if (element.alpha !== undefined && element.alpha < 1)
+				game.viewport_ctx.globalAlpha = 1;
 		}
 	};
 }

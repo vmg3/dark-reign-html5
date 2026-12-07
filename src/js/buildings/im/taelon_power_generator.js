@@ -1,27 +1,36 @@
 function TaelonPowerBuilding(pos_x, pos_y, player)
 {
 	this._proto = TaelonPowerBuilding;
-	
+
 	this.res_now = 0;
 	this.res_max = 1000;
-	
+
+	// 2026-12-07 (z, D23): marks this building as a POWER SUPPLIER for the
+	// Power Up/Down toggle (manual p.42) — powering down removes its whole
+	// stored output from supply, not just a draw.
+	this.is_power_generator = true;
+
 	this.init(pos_x, pos_y, player);
-	
-	this.onConstructedCustom = function() 
+
+	this.onConstructedCustom = function()
 	{
 		var cell = this.getCell();
-		
+
 		this.res_now = 500;
 		game.players[this.player].energyAddMax(this.res_now);
-		
+
 		AbstractUnit
 			.createNew(FreighterUnit, cell.x + 1, cell.y + 2, this.player, true)
 			.orderHarvest(this);
 	};
-	
+
 	this.onObjectDeletionCustom = function()
 	{
-		game.players[this.player].energyAddMax(-1*this.res_now);
+		// 2026-12-07 (z, D23): while powered down the store was already
+		// removed from supply (togglePower) and mined taelon was never
+		// added — removing it again here would drive supply negative.
+		if (!this.powered_down)
+			game.players[this.player].energyAddMax(-1*this.res_now);
 	};
 	
 	//Custom selection bar
@@ -54,7 +63,10 @@ function TaelonPowerBuilding(pos_x, pos_y, player)
 	this.increaseRes = function(amount)
 	{
 		var incr = this._standardIncreaseRes(amount);
-		game.players[this.player].energyAddMax(incr);
+		// 2026-12-07 (z, D23): while powered down taelon is stored but
+		// supplies nothing — it rejoins supply on power-up.
+		if (!this.powered_down)
+			game.players[this.player].energyAddMax(incr);
 		return incr;
 	};
 }

@@ -39,14 +39,21 @@ function AbstractBuilding()
 	this._is_repairing = false;
 	this._repairing_effect_id = 0;
 	
-	//Active part
-	this.weapon_direction = 0;
-	this.anim_attack_frame = 0;
-	this.start_animation = 0;
-	
-	this.damage_animator = null;
-	
-	this._last_scan_time = 0;
+		//Active part
+		this.weapon_direction = 0;
+		this.anim_attack_frame = 0;
+		this.start_animation = 0;
+
+		// 2026-12-07 (z, D23): POWER UP/DOWN (manual p.42). Set by the
+		// lightning-bolt button + left-click (or Ctrl-Shift-P); a powered-
+		// down building sheds its energy draw, pauses production and goes
+		// dark — the manual's load-shedding tool for an under-powered base.
+
+		this.damage_animator = null;
+
+		this._last_scan_time = 0;
+
+		this.powered_down = false;   // 2026-12-07 (z, D23): manual p.42 Power Up/Down
 	
 	this.init = function(pos_x, pos_y, player)
 	{
@@ -288,10 +295,16 @@ function AbstractBuilding()
 			}
 	};
 	
-	this.run = function() 
+	this.run = function()
 	{
+		// 2026-12-07 (z, D23): powered down = fully idle. No weapons, no
+		// defense scans; the production queue also waits (construct_queue
+		// checks the flag).
+		if (this.powered_down)
+			return;
+
 		if (this instanceof FGLaserTurretBuilding) {
-			
+
 		}
 
 		switch (this.state)
@@ -341,11 +354,62 @@ function AbstractBuilding()
 		}
 	};
 	
+	this.togglePower = function()
+	{
+		// 2026-12-07 (z, D23): manual p.42 Power Up/Down. Only built,
+		// non-bridge buildings can be toggled.
+		if (this.state != BUILDING_STATE_NORMAL || this._proto.is_bridge)
+			return;
+
+		if (this.powered_down)
+		{
+			this.powered_down = false;
+			if (this.is_power_generator)
+				game.players[this.player].energyAddMax(this.res_now);   // full store rejoins supply
+			else
+				game.players[this.player].energyAddCurrent(this._proto.energy);   // draw resumes
+			InterfaceSoundQueue.addSound('low_power');
+		}
+		else
+		{
+			if (this.is_power_generator)
+			{
+				// store everything it holds, stop supplying until re-powered
+				game.players[this.player].energyAddMax(-this.res_now);
+				this.powered_down = true;
+			}
+			else
+			{
+				game.players[this.player].energyAddCurrent(-this._proto.energy);   // draw shed
+				this.powered_down = true;
+			}
+			InterfaceSoundQueue.addSound('low_power');
+		}
+	};
+
+	this.togglePowerCheck = function()
+	{
+		return (this.state == BUILDING_STATE_NORMAL && !this._proto.is_bridge);
+	};
+
+	this.drawSelection = function(is_onmouse)
+	{
+		this._drawSelectionStandart(is_onmouse);
+
+		// 2026-12-07 (z, D23): powered-down feedback for the human player
+		if (this.powered_down && this.player == PLAYER_HUMAN && game.fontDraw)
+		{
+			var top_x = this.position.x - game.viewport_x + CELL_SIZE * this._proto.cell_size.x * 0.5,
+				top_y = this.position.y - this._proto.images.normal.padding.y - 22 - game.viewport_y;
+			game.fontDraw.drawOnCanvas('POWERED DOWN', game.viewport_ctx, top_x, top_y, 'red', 'center', 120);
+		}
+	};
+
 	this.sell = function()
 	{
 		if (this.state!=BUILDING_STATE_NORMAL && this.state!=BUILDING_STATE_CHARGING)
 			return;
-		
+
 		this.state = BUILDING_STATE_SELL;
 		var time = (game.debug.quick_build) ? 2 : this._proto.sell_time;
 		ActionsHeap.add(this.uid, 'sell', {
@@ -388,6 +452,19 @@ function AbstractBuilding()
 	
 	this.draw = function(cur_time)
 	{
+		// 2026-12-07 (z, D23): powered-down buildings render dimmed
+		// (per-element alpha support added to object_draw.js).
+		if (this.powered_down)
+		{
+			if (this._proto.images.shadow !== null)
+				this._drawShadowDimmed(0, 0);
+			this._drawSpriteDimmed(DRAW_LAYER_GBUILD, 0, 0);
+			this._drawSpriteDimmed(DRAW_LAYER_TBUILD, 1, 0);
+			if (this.weapon !== null)
+				this._drawWeaponDimmed();
+			return;
+		}
+
 		if (this.state == BUILDING_STATE_CONSTRUCTION || this.state == BUILDING_STATE_UPGRADING)
 		{
 			if (this._proto.images.shadow !== null)
@@ -446,13 +523,62 @@ function AbstractBuilding()
 	this._drawWeapon = function(key, frame)
 	{
 		game.objDraw.addElement(DRAW_LAYER_ABUILD, this.position.y, {
-			res_key: this._proto.res_key + '_' + key, 
+			res_key: this._proto.res_key + '_' + key,
 			src_x: this._proto.images.weapon.size.x * this.weapon_direction,
 			src_y: this._proto.images.weapon.size.y * frame,
 			src_width: this._proto.images.weapon.size.x,
 			src_height: this._proto.images.weapon.size.y,
 			x: this.position.x - this._proto.images.weapon.padding.x - game.viewport_x,
 			y: this.position.y - this._proto.images.weapon.padding.y - game.viewport_y
+		});
+	};
+
+	// 2026-12-07 (z, D23): dimmed variants for powered-down rendering
+	this._drawShadowDimmed = function(frame_x, frame_y)
+	{
+		if (this._proto.images.shadow === null)
+			return;
+		game.objDraw.addElement(DRAW_LAYER_SHADOWS, this.position.y, {
+			res_key: this._proto.res_key + '_shadow',
+			src_x: (this._proto.images.shadow.static_img) ? 0 : this._proto.images.shadow.size.x * frame_x,
+			src_y: (this._proto.images.shadow.static_img) ? 0 : this._proto.images.shadow.size.y * frame_y,
+			src_width: this._proto.images.shadow.size.x,
+			src_height: this._proto.images.shadow.size.y,
+			x: this.position.x - this._proto.images.shadow.padding.x - game.viewport_x,
+			y: this.position.y - this._proto.images.shadow.padding.y - game.viewport_y,
+			alpha: 0.35
+		});
+	};
+
+	this._drawSpriteDimmed = function(layer, frame_x, frame_y)
+	{
+		var key = this._proto.res_key;
+		if (this._proto.res_multicolor)
+			key += this._object_color;
+
+		game.objDraw.addElement(layer, this.position.y, {
+			res_key: key,
+			src_x: this._proto.images.normal.size.x * frame_x,
+			src_y: this._proto.images.normal.size.y * frame_y,
+			src_width: this._proto.images.normal.size.x,
+			src_height: this._proto.images.normal.size.y,
+			x: this.position.x - this._proto.images.normal.padding.x - game.viewport_x,
+			y: this.position.y - this._proto.images.normal.padding.y - game.viewport_y,
+			alpha: 0.45
+		});
+	};
+
+	this._drawWeaponDimmed = function()
+	{
+		game.objDraw.addElement(DRAW_LAYER_ABUILD, this.position.y, {
+			res_key: this._proto.res_key + '_weapon',
+			src_x: this._proto.images.weapon.size.x * this.weapon_direction,
+			src_y: this._proto.images.weapon.size.y * 0,
+			src_width: this._proto.images.weapon.size.x,
+			src_height: this._proto.images.weapon.size.y,
+			x: this.position.x - this._proto.images.weapon.padding.x - game.viewport_x,
+			y: this.position.y - this._proto.images.weapon.padding.y - game.viewport_y,
+			alpha: 0.45
 		});
 	};
 	

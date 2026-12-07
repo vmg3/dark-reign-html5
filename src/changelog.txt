@@ -1,4 +1,30 @@
 
+## 2026-12-07c (z) — D23: POWER AS GAMEPLAY — the bolt button works; under-power hurts (manual pp.41-42)
+
+The lightning-bolt button had been a no-op cursor since the 2013 port
+(button, cursor and minimap-dim scaffolding existed; zero mechanics).
+This lands the mechanics behind it:
+- POWER UP/DOWN (p.42): bolt button + left-click one of YOUR built
+  buildings toggles it. Powered down = sheds its energy draw (a Taelon
+  generator removes its whole stored output from supply), the
+  production queue waits, run() goes fully idle (no weapons, no
+  defense scans), and the sprite renders dimmed (new per-element alpha
+  in object_draw.js) with a red POWERED DOWN tag. Generator store is
+  guarded against double-subtract on delete and re-mines silently into
+  the dark until re-power (no negative supply).
+- UNDER-POWER PENALTIES (p.41): while player.energyLow() (demand
+  exceeds supply) production runs at half rate
+  (LOW_POWER_PRODUCTION_FACTOR=0.5; credit drain slows to match) and
+  defensive structures take twice as long to refire
+  (LOW_POWER_FIRE_FACTOR=2, buildings only — field units have their
+  own plants in-fiction). Both tunables in constants.js; low_power
+  sample plays on toggle.
+- Verified: 4/4 suites pass, boot-smoke 9/9 clean with the diff in
+  (perf in budget on every entry). In-game eyeball for Parker: bolt ->
+  click a Taelon gen, watch the minimap dim and production crawl.
+- Housekeeping: comment date typo fixed (2026-12-29 -> 2026-11-29,
+  D10 credit line in construct_queue.js).
+
 ## 2026-12-07b (z) — right edge band deepened (Parker: "a little narrow on the right")
 - PANNING_FIELD_RIGHT = 48 (new tunable in constants.js): the right edge
   sits over the sidebar where most of the strip yields to interactive UI,
