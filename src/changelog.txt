@@ -1,4 +1,20 @@
 
+## 2026-12-08a (z) — D23 follow-up: B = power up/down (the bolt gets a key); Field Manual catches up on D23
+
+- The bolt button had no keyboard shortcut (open item since D23). The
+  original manual documents power up/down as button-only (p.42; keyboard
+  list pp.55-57 has no power entry), so the key is a port addition, same
+  family as U/V: B arms the POWER cursor, Esc or the button toggles it
+  off. D/F/I/X stay reserved for the original's decoy/formation/special
+  function/scatter keys (manual pp.55-57).
+- Field Manual (tutorial.html) now documents D23 at all: BOLT CURSOR row
+  (mouse table) + B row (keyboard table). D23 shipped without manual
+  updates — this closes that.
+- Cache-bust: interface.js?v=20261208a.
+- Verified: headless CDP probe — B arms ACTION_STATE_POWER (2), Esc
+  clears (0), button path intact, cleanActionState resets; 4/4 suites
+  green.
+
 ## 2026-12-07c (z) — D23: POWER AS GAMEPLAY — the bolt button works; under-power hurts (manual pp.41-42)
 
 The lightning-bolt button had been a no-op cursor since the 2013 port

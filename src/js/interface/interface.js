@@ -468,6 +468,14 @@ var InterfaceGUI = {
 				case 65: //a - attack
 					game.toggleActionState(ACTION_STATE_ATTACK);
 					break;
+				// 2026-12-08 (z, D23 follow-up): B arms the bolt. The original
+				// manual documents power up/down as button-only (p.42, keyboard
+				// list pp.55-57 has no entry) — this is a port addition, same
+				// family as U/V. D/F/I/X stay reserved for the original's
+				// decoy/formation/special/scatter keys.
+				case 66: //b - power up/down mode (the bolt button's key)
+					game.toggleActionState(ACTION_STATE_POWER);
+					break;
 				case 77: //m - attack
 					InterfaceMusicPlayer.toggle();
 					break;
