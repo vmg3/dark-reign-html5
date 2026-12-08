@@ -86,15 +86,23 @@ scripts + 1 binary .MAP each).
 
 ## Roadmap (each its own slice, light & fast)
 
-1. **.MAP binary converter** — the 38KB-per-mission maps (terrain,
-   resources, map-defined units). Biggest unknown; start by dumping
-   M01F.MAP against the known M01F.SCN start layout.
-2. **.SCN → level loader** — teams→player slots, credits, alliances
-   into `Scenario.setup`, things/buildings/units placement, regions +
-   special forces as data.
+1. ~~**.MAP binary converter**~~ **DECODED (2026-12-08, `MAP-FORMAT.md`)** —
+   binary format fully reversed from `DKREIGN.EXE`; `scripts/map-parse.js` +
+   `scripts/test-map.js` (suite #7, 111/111 maps incl. extras) parse all
+   headers, 6-byte tile records, and 16 RLE tail layers. Resources (`impmn`/
+   `impww`) live in `.SCN` buildings, not `.MAP`. Construction Kit Guide
+   digested in `INFO-KIT-CK.md` (16×8 tilesets, 10-level elevation, alliance
+   merge rule landed in `Scenario.relMerged`). `extras/Evolution_of_Xenite_II_vX2.01.zip`
+   also provides 35 modern `.AIP` files + `DEF_*.FSM`s for reference.
+2. **.SCN + .MAP → vertical slice (`js/levels/m01f/`)** — tile-art mapping
+   (using ISO `PAKUTILS`/`SPRUTILS`), proto table, teams→player slots,
+   credits, alliances into `Scenario.setup`, things/buildings/units
+   placement, regions + special forces as data — all the way to a playable
+   `m01f` in the browser.
 3. **.END interpreter** — criteria subset first (CritDestroyUnit/
    CritHaveCredits/CritBuildBuilding cover M01F), state machine later.
 4. **.FSM interpreter** — SetAIPFile switching on CritTimerGame, SF
    triggers, AdjustRegionPri.
 5. **BUCS semantics** behind the existing AIP parse (economy/strategy),
-   per the aipmanual formulas — the tactical/strategic AI layer.
+   per the aipmanual formulas — building on the live StrategyAI v2 fighting
+   brain (D24).

@@ -263,3 +263,52 @@ D12 — Gated demand must resolve, not retry (2026-11-29 evening)
   This channel is the lane's field-command interface; the v2 AI can
   subscribe to the same wire. v=20261129c on dr-comms.js + strategy.js.
 
+D24 — The enemy actually fights back (2026-12-08 night, Parker's #1 steer via Deep)
+- Parker played it and nailed the truth: "the AI framework is laid out,
+  waiting on an enemy that fights back." Live headless battle-soak found
+  why EVERY AI attack had silently failed since D10:
+  1. WeaponHolder.canAttackTarget() requires `{type:'object', objid:uid}`.
+     StrategyAI passed raw objects and TacticalAI._underAttack passed a
+     bare integer uid — orderAttack() silently returned false every time.
+  2. ProducingQueue stored producing_count/progress/paused/building_id/
+     player on the shared unit proto AND checked human selection even for
+     AI calls — clicking a human building blocked/hijacked AI builds and
+     overlapping builds collided.
+  3. On test1/fg1, PlasmaTurretBuilding (63,86) sat ON TOP of
+     WaterWellBuilding (63,85)'s pickup cell (64,86), trapping Red's water
+     freighters in an infinite wait loop; and Red had 0 Taelon Power
+     Generators so D23 cut its production & turret fire rate in half.
+  4. TacticalAI standing_too_far used findNearestEmptyCell without checking
+     reachability — targeting test1's front turret (66,11) picked an
+     unreachable cliff pocket (68,11) so attackers froze in place.
+  5. StrategyAI.decide() froze all production while any wave was alive
+     (`combat >= ATTACK_ARMY_SIZE` returned early) and could not build any
+     buildings with its Construction Rig.
+- Landed in three clean slices (9ddc790, d7f9acb, fb63eb7, 911ee3f):
+  - D24a: Per-player ProducingQueue (`_state[player][key]`, suite #9
+    scripts/test-production.js), player-aware AbstractBuilding.canBuild
+    (no human-shroud gate for AI, human-only build/unit sounds), fixed
+    instant_build count double-increment + restart resets, fixed swapped
+    spectate winner dialog label, fixed proportional low-power cost.
+  - D24b: StrategyAI v2 — non-blocking continuous waves (triggers on
+    idle_combat while keeping Wave 2 producing), real water/taelon
+    harvester management + reachable-resource lookup, rig-driven base
+    construction (chooseBuilding: HQ -> Power -> Water Pad -> Training ->
+    Assembly -> 2nd Pad -> Turrets with D11b free-exit ring + reachability
+    check), auto-repair damaged buildings, forward assault continuation
+    (>22 cells from home keeps pushing), dynamic base yard sweep, Command
+    Net `!ai [status|attack|<preset>]`, reachable approach-cell fallback
+    in TacticalAI standing_too_far, turret (63,86)->(59,86) off spring.
+  - D24c: Enemy AI commander picker — `?enemy=<preset>` single-player URL,
+    front menu quick-bar (ENEMY dropdown + SANDBOX + AI VS AI one-click),
+    in-game Menu tab live commander switcher (mouse.js yields on select).
+- Live 1:1-clock headless war soak verified ZERO errors:
+  - test1: Red builds power, sells 3 water loads (+$9k), storms human base
+    by 120s, destroys turret & repair station, pushes to y=3.
+  - fg1: Red builds full powered base from its 1 starting Rig + 4 turrets,
+    sells 3 water loads, razes all 3 human buildings by 300s.
+  - imp1: Red overruns idle human in 54s (Game Over).
+  - spectate (martel vs trilkin on test1): back-and-forth war, both expand
+    to 2 water pads (11 launches = +$33k), build turrets, trade blows.
+
+

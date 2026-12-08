@@ -1,0 +1,25 @@
+# Optional user systemd unit for the Dark Reign local relay (port 8423).
+# Stops the relay from dying between agent sessions (Deep suggestion 2026-12-08).
+#
+# To install & start (run once as parker):
+#   mkdir -p ~/.config/systemd/user
+#   cp scripts/dr-relay.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now dr-relay.service
+#
+# Check status:
+#   systemctl --user status dr-relay.service
+
+[Unit]
+Description=Dark Reign HTML5 local HTTP + Command Net relay
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/media/parker/pink/Game/Dark-Reign/Dark-Reign---HTML5-Version
+ExecStart=/usr/bin/python3 scripts/dr-relay.py 8423 src
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

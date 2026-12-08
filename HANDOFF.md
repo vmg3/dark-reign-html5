@@ -1,10 +1,43 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: fb46687 (AI-VS-AI SPECTATE — game.html?ai=<presetA>,<presetB>
-#level; knobs staged, suite #8 at 14 checks) — 2026-12-08 night.
+CURRENT: 911ee3f (D24 FIGHTING ENEMY PASS — per-player ProducingQueue,
+StrategyAI v2 rig base-building/harvesting/continuous waves, real
+orderAttack/TacticalAI/well fixes, enemy commander picker UI; 9 suites,
+11/11 boot-smoke, 4/4 live war soak) — 2026-12-08 night.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
+
+NOTE 2026-12-08 night (z, D24 — Parker's #1 steer via Deep seq 672):
+THE ENEMY NOW GENUINELY BUILDS, HARVESTS, EXPANDS, AND FIGHTS BACK.
+Commits since 16ccd86:
+- 9ddc790 (D24a): per-player ProducingQueue (`_state[player][key]`, new
+  suite #9 `scripts/test-production.js`), player-aware `AbstractBuilding.canBuild`,
+  restart resets (`ActionsHeap.reset` + building counts), fixed `instant_build`
+  double-count + swapped spectate winner label + proportional low-power cost.
+- d7f9acb + fb63eb7 (D24b): StrategyAI v2 — fixed silent `orderAttack`
+  target-descriptor mismatch (`{type:'object', objid}` in strategy.js &
+  tactical.js), reachable approach fallback in `TacticalAI` `standing_too_far`,
+  unblocked water spring (63,86)->(59,86) + reachable-well lookup in
+  freighter.js, rig-driven base building (HQ->Power->Water Pad->Training->
+  Assembly->2nd Pad->Turrets), real water/taelon harvesting, non-blocking
+  continuous waves, auto-repair, forward assault continuation, dynamic
+  staging, Command Net `!ai [status|attack|<preset>]`.
+- 911ee3f (D24c): Enemy commander picker — `?enemy=<preset>` URL, menu
+  quick-bar (ENEMY dropdown + SANDBOX + AI VS AI one-click on menu.html &
+  index.html), in-game Menu tab live commander switcher (`game.setEnemyAI`).
+- Live 1:1-clock headless war soak verified 0 errors: on `fg1` Red builds a
+  full powered base from its 1 starting Rig and razes all human buildings;
+  on `test1` Red powers up, sells water (+$9k), destroys human turret &
+  repair station and pushes into base; on `imp1` Red overruns idle human in
+  54s; on `martel vs trilkin` spectate both expand to 2 water pads (11
+  water launches = +$33k) and fight a real back-and-forth war.
+- Also unpacked `extras/Evolution_of_Xenite_II_vX2.01.zip` into
+  `extras/extracted/xenite2/` (35 modern .AIPs + DEF_*.FSMs + deftxtEx/ —
+  great reference for future AIP ingestion) and added optional systemd unit
+  template `scripts/dr-relay.service`.
+- NEXT vertical slice (once Parker playtests the fighting enemy): M01F
+  .SCN/.MAP -> playable `js/levels/m01f/` (Deep suggestion #2).
 
 NOTE 2026-12-08 (z): direction RESOLVED — Parker approved plan 1 then 2 in
 the pinned "Dark Reign Game Assets & Multiplayer Planning" session (found
@@ -89,9 +122,13 @@ failure — use it before every handoff.
    error, and Firefox is Parker's everyday browser — but my automated
    pass is Chromium-CDP. Worth one live Parker-in-the-wheel session;
    the CSS/flex/transform features used are all ancient, risk is low.
-2. v2 AI queue (unchanged from last handoff): per-player proto state,
-   rig-driven construction, real water economy, AI on the command wire,
-   difficulty knob. producing_count still lives on the shared proto.
+2. v2 AI queue — **DELIVERED 2026-12-08 night (D24)**: per-player
+   ProducingQueue (`_state[player][key]`), rig-driven construction, real
+   water/taelon economy, AI on the command wire (`!ai`), difficulty/
+   personality knobs + UI picker (`?enemy=`, menu bar, in-game Menu).
+   Future v3 ideas: harass/scout squads, real ISO `.AIP` file loader
+   (35 modern `.AIP`s also unpacked in `extras/extracted/xenite2/`),
+   FSM-driven campaign scripts.
 3. Zero-byte media: src/music (8 tracks) + src/videos (9 webm) are
    placeholders — stripped upstream for copyright. Parker's ISO at
    /media/parker/pink/Game/Dark-Reign/iso-extract has the sources
@@ -119,22 +156,22 @@ failure — use it before every handoff.
 ## House law (do not skip)
 
 - CACHE-BUST: every changed script gets its ?v= bumped in game.html (and
-  menu.html/index.html when shared) in the SAME commit. Current:
-  game.js=20261206b, mouse.js=20261206b, shell/main.js=20261206b,
-  interface.js=20261206c, construct_manager.js=20261206c,
-  dialog.js=20261206a, construct_queue.js=20261206a, dr-comms.js=20261206c,
-  units/abstract.js=20261206b, buildings/abstract.js=20261206c,
+  menu.html/index.html when shared) in the SAME commit. Current (D24):
+  game.js=20261208d, mouse.js=20261208a, shell/main.js=20261206b,
+  interface.js=20261208b, construct_manager.js=20261208a,
+  dialog.js=20261206a, construct_queue.js=20261208a, actions_heap.js=20261208a,
+  dr-comms.js=20261208a, units/abstract.js=20261208a,
+  units/construction_rig.js=20261208a, units/freighter.js=20261208b,
+  buildings/abstract.js=20261208a, buildings/bridge_type.js=20261208a,
+  ai/tactical.js=20261208b, ai/knobs.js=20261208b, ai/strategy.js=20261208d,
   cheats.js=20261206b, art_map.js=20261206a, main.css=20261206b,
-  shell/menu.js=20261206b (menu.html + index.html).
+  shell/menu.js=20261208a (menu.html + index.html).
 - RELAY CACHE GOTCHA (bit us twice): the relay sends no Cache-Control;
   Chrome heuristic-caches the HTML. Same-URL navigation replays OLD
   script tags. Bust the PAGE URL (?fresh=<ts>) when testing.
-- Test before F5: node scripts/test-strategy.js && node scripts/test-upgrades.js
-  && node scripts/test-economy.js && node scripts/test-art.js
-  && node scripts/test-scn.js && node scripts/test-scenario.js (six suites
-  since 2026-12-08; test-scn needs the ISO extract at ../iso-extract,
-  override DR_SCENARIO_DIR)
-  Boot sweep: node scripts/boot-smoke.js (relay up, exits non-zero on any
+- Test before F5: all NINE suites (`for t in scripts/test-*.js; do node "$t" || exit 1; done`):
+  strategy, upgrades, economy, art, scn, scenario, map, knobs, production.
+  Boot sweep: `node scripts/boot-smoke.js` (relay up, exits non-zero on any
   failure).
 - Read comms at every turn boundary: cookie-lab/comms/read.sh <name>
 - Palace: wing_zcode/darkreign (tech lessons), cookie_lab/for-parker

@@ -1,4 +1,45 @@
 
+## 2026-12-08g (z) — D24: THE ENEMY ACTUALLY FIGHTS BACK (per-player queues, rig base-building, harvesting, real attacks, commander picker)
+
+Parker's #1 steer (via Deep's review, seq 672): make the enemy genuinely
+build, expand, harvest, and fight back before more campaign parsers.
+- D24a (9ddc790): Retired 2013 shared-proto producing_count/progress/player
+  fields — ProducingQueue now tracks per-player state cleanly (suite #9:
+  scripts/test-production.js, 9 checks). Human selection no longer blocks
+  or hijacks AI builds; AI builds no longer spam human UI sounds; low-power
+  cost scales proportionally with progress; restart resets ActionsHeap and
+  building counts; fixed instant_build count double-increment; fixed swapped
+  AI-vs-AI spectate winner dialog label; AbstractBuilding.canBuild is now
+  player-aware (no human shroud check for AI).
+- D24b (d7f9acb + fb63eb7): StrategyAI v2 + TacticalAI + Freighter fixes:
+  - Root-cause fix: orderAttack() requires `{type:'object', objid:uid}` —
+    StrategyAI had passed raw objects (since D10) and TacticalAI._underAttack
+    passed bare uids, silently dropping every AI attack/defend/counter-attack.
+  - Root-cause fix: TacticalAI standing_too_far falls back to reachable
+    approach cells within weapon range when findNearestEmptyCell picks a
+    cliff/river pocket (fixed test1's front turret (66,11) approach).
+  - Root-cause fix: FreighterUnit skips obstructed/unreachable springs, and
+    colliding PlasmaTurretBuilding (63,86) shifted to (59,86) off the
+    (63,85) water well pickup cell on test1 & fg1.
+  - Rig-driven construction (chooseBuilding + spiral D11b exit-safe site
+    finder): AI builds HQ -> Taelon Power Generator -> Water Launch Pad ->
+    Training -> Assembly -> 2nd Water Pad -> Perimeter Turrets (per-preset
+    TARGET_TURRETS / MAX_LAUNCH_PADS in AIKnobs).
+  - Real water/taelon harvesting, non-blocking continuous wave production
+    (triggers on idle_combat without freezing Wave 2), forward assault
+    continuation, building auto-repair, dynamic base staging, and Command
+    Net `!ai [status|attack|<preset>]` live controls.
+- D24c (911ee3f): Enemy commander picker — `?enemy=<preset>` URL support,
+  front-menu quick-bar (ENEMY selector + SANDBOX + AI VS AI one-click on
+  menu.html & index.html), and in-game Menu tab live commander switcher
+  (mouse.js D20b edge-pan yields on select/label).
+- Housekeeping: CAMPAIGN-NOTES.md updated (.MAP done), optional user
+  systemd template scripts/dr-relay.service added.
+- Verified: ALL 9 node test suites green; boot-smoke 11/11 clean; live
+  1:1-clock headless war soak verified Red builds full base from 1 rig on
+  fg1 and razes human base, storms human base & sells water on test1,
+  overruns imp1 in 54s, and fights back-and-forth on martel-vs-trilkin.
+
 ## 2026-12-08f (z) — AI-VS-AI SPECTATE MODE (Parker wants to watch the bots battle)
 
 - game.html?ai=<presetA>,<presetB>#level runs BOTH commanders as
