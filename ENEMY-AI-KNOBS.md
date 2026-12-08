@@ -39,9 +39,13 @@ Stale-memory warning resolved: the enemy DOES build and attack now
 1. **Which knobs get exposed first?** Candidates: attack army size,
    think rate, perimeter, eco/army mix (the UCP), upgrade appetite,
    harass/scout orders. My pick: army-size + think-rate + UCP mix.
-2. **UI shape**: a Menu-tab panel (sliders like the original tactics
-   panel), a scenario-hash switcher (`#test1?ai=trilkin`), or both?
-   Hash switcher is 20 minutes and play-testable tonight-ish.
+2. **UI shape**: ~~scenario switcher~~ **DELIVERED tonight** —
+   `game.html?ai=<sideA>,<sideB>#level` runs AI-vs-AI spectate (both
+   commanders are brains, end dialog names the winner; Parker can grab
+   side A's command mid-battle since the interface still answers to the
+   human slot). Example: `game.html?ai=martel,trilkin#test1`. The
+   query doubles as a cache-bust (fresh URL = fresh scripts). Still
+   open: the Menu-tab panel for single-player difficulty.
 3. **Difficulty vs personality**: presets currently mix both. Do we
    split them (difficulty ladder × personality cards) early, or keep
    combined presets until the feel is right? I lean: combined now,

@@ -277,7 +277,38 @@ function Game()
 			// 2026-12-08 (z, knobs task): the brain's difficulty comes from
 			// AIKnobs (ai/knobs.js). 'radec' is byte-for-byte the shipped
 			// behaviour; Parker's joint session picks the real knob surface.
-			if (this.players[PLAYER_COMPUTER1])
+			//
+			// 2026-12-08 (z, spectate): ?ai=<preset>,<preset> runs BOTH
+			// commanders as brains — Parker watches (or grabs side A's
+			// command mid-battle; the interface still answers to the human
+			// slot). Example: game.html?ai=martel,trilkin#test1
+			// The query doubles as a cache-bust: a fresh URL never replays
+			// stale script tags (the relay sends no Cache-Control).
+			this.aiBrains = [];
+			this.aiLabels = null;
+			var aiMatch = (location.search || '').match(/[?&]ai=([^&]+)/);
+			if (aiMatch && this.players[PLAYER_COMPUTER1])
+			{
+				var sides = decodeURIComponent(aiMatch[1]).split(',');
+				var mkBrain = function(preset, playerType) {
+					var brain = Object.create(StrategyAI);
+					AIKnobs.apply(brain, preset);
+					brain.init(playerType);
+					return brain;
+				};
+				this.aiBrains = [
+					mkBrain(sides[0] || AIKnobs.DEFAULT, PLAYER_HUMAN),
+					mkBrain(sides[1] || AIKnobs.DEFAULT, PLAYER_COMPUTER1)
+				];
+				this.aiLabels = {};
+				this.aiLabels[PLAYER_HUMAN] =
+					(AIKnobs.presets[sides[0]] || AIKnobs.presets[AIKnobs.DEFAULT]).label;
+				this.aiLabels[PLAYER_COMPUTER1] =
+					(AIKnobs.presets[sides[1]] || AIKnobs.presets[AIKnobs.DEFAULT]).label;
+				console.info('AI vs AI: side A "' + this.aiLabels[PLAYER_HUMAN] +
+					'" vs side B "' + this.aiLabels[PLAYER_COMPUTER1] + '" — spectating');
+			}
+			else if (this.players[PLAYER_COMPUTER1])
 			{
 				AIKnobs.apply(StrategyAI, AIKnobs.DEFAULT);
 				StrategyAI.init(PLAYER_COMPUTER1);
@@ -430,8 +461,17 @@ function Game()
 		}
 		
 		//Strategy AI — PLAYER_COMPUTER1's brain, self-gated to one decision
-		//per TICK_RUNS runs (D10)
-		StrategyAI.tick();
+		//per TICK_RUNS runs (D10). 2026-12-08 (z, spectate): ?ai mode runs
+		//two independent brains instead.
+		if (this.aiBrains && this.aiBrains.length)
+		{
+			for (var ab_i = 0; ab_i < this.aiBrains.length; ++ab_i)
+				this.aiBrains[ab_i].tick();
+		}
+		else
+		{
+			StrategyAI.tick();
+		}
 		
 		//Move viewport
 		var move_x = this.viewport_move_x, move_y = this.viewport_move_y;
@@ -1253,8 +1293,17 @@ function Game()
 			
 			this.stop();
 
+			// 2026-12-08 (z, spectate): in AI-vs-AI the dialog names the
+			// winning commander. winner=true means the human slot's side
+			// SURVIVED (legacy sense: COMPUTER1 lost), so flip accordingly.
+			var overText = winner ? 'Victory' : 'Game Over';
+			if (this.aiLabels)
+			{
+				var loserSide = winner ? PLAYER_COMPUTER1 : PLAYER_HUMAN;
+				overText = (this.aiLabels[loserSide] || 'Side') + ' wins';
+			}
 			this.dialog.setOptions({
-				text: winner ? 'Victory' : 'Game Over',
+				text: overText,
 				buttons: [{
 					text: 'Restart',
 					callback: () => {

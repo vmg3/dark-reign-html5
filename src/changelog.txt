@@ -1,4 +1,22 @@
 
+## 2026-12-08f (z) — AI-VS-AI SPECTATE MODE (Parker wants to watch the bots battle)
+
+- game.html?ai=<presetA>,<presetB>#level runs BOTH commanders as
+  independent StrategyAI brains (Object.create instances — the module
+  was already instance-clean: player_type-relative scans, no singleton
+  leaks). Side A takes the human slot, so Parker can watch OR grab
+  side A's command mid-battle.
+- End dialog names the winning commander; run loop ticks every brain;
+  console announces the matchup. The ?ai= query doubles as a
+  cache-bust (fresh URL -> fresh scripts, sidesteps the relay's
+  missing Cache-Control).
+- Example: game.html?ai=martel,trilkin#test1 (relay up).
+- Verified: boot-smoke + 60s soak on the matchup clean — both sides
+  produce (construction sounds both sides), one brain self-upgraded
+  HQ1->HQ2 unprompted, p1/p2 money diverging per preset. Suite #8 +3
+  dual-brain independence checks (constants don't bleed, separate
+  UCPs, different verdicts on identical state).
+
 ## 2026-12-08e (z) — ENEMY AI KNOBS staged (ai/knobs.js, suite #8) for the joint session
 
 Parker's task: enemy AI with knobs — the coachable-AI thread begins.

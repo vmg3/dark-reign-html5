@@ -116,5 +116,19 @@ var threw = false;
 try { AIKnobs.apply(brain, 'nope'); } catch (e) { threw = true; }
 check('unknown preset throws', threw);
 
+/* ---- 5. dual-brain independence (AI-vs-AI spectate mode) ---- */
+var sideA = Object.create(StrategyAI), sideB = Object.create(StrategyAI);
+AIKnobs.apply(sideA, 'martel');
+AIKnobs.apply(sideB, 'trilkin');
+check('two brains: presets do not bleed (constants independent)',
+	sideA.ATTACK_ARMY_SIZE === 5 && sideA.DEFEND_RADIUS === 18 &&
+	sideB.ATTACK_ARMY_SIZE === 3 && sideB.DEFEND_RADIUS === 10 &&
+	sideA.TICK_RUNS === 100 && sideB.TICK_RUNS === 60);
+check('two brains: separate UCP objects',
+	sideA.ucp !== sideB.ucp && sideA.ucp.lines !== sideB.ucp.lines);
+check('two brains: same state, different verdicts',
+	JSON.stringify(sideA.decide(state({ combat: 4, counts: {}, total_units: 4 })).actions) !==
+	JSON.stringify(sideB.decide(state({ combat: 4, counts: {}, total_units: 4 })).actions));
+
 console.log(failures ? '\n' + failures + ' FAILURE(S)' : '\nALL PASS');
 process.exit(failures ? 1 : 0);
