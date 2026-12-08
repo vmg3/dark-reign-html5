@@ -140,7 +140,11 @@ var StrategyAI = {
 			? lists[player_type].slice(0)
 			: this._resolveDefaultBuildables();
 
-		this.ucp = this._makeDefaultUCP();
+		// 2026-12-08 (z, knobs task): AIKnobs.apply() before init() sets
+		// the preset's constants AND ucp — keep the preset's build program
+		// instead of stamping the default over it.
+		if (!(typeof AIKnobs !== 'undefined' && AIKnobs.current))
+			this.ucp = this._makeDefaultUCP();
 
 		// seed money (see START_MONEY note above)
 		game.players[player_type].addMoney(this.START_MONEY);

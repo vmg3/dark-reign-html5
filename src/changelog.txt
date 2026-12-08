@@ -1,4 +1,28 @@
 
+## 2026-12-08e (z) — ENEMY AI KNOBS staged (ai/knobs.js, suite #8) for the joint session
+
+Parker's task: enemy AI with knobs — the coachable-AI thread begins.
+- ai/knobs.js: AIKnobs, five commander-named presets (recruit/radec/
+  martel/trilkin/togra) applied before StrategyAI.init. Each preset =
+  StrategyAI constants + a mini-.AIP build program through the real
+  EconomyAI parser (same grammar as the ISO campaign files — the knob
+  surface and campaign AIPs are one mechanism).
+- 'radec' is byte-for-byte the shipped behaviour (suite asserts
+  constants + UCP equality) — default play is unchanged.
+- strategy.js init keeps a preset UCP; game.js applies AIKnobs.DEFAULT
+  at boot. cache-busts: knobs.js?v=20261208a, strategy.js/game.js
+  ?v=20261208a.
+- scripts/test-knobs.js (suite #8, 11 checks): presets parse, radec
+  parity, decision deltas under identical inputs (trilkin waves at 3
+  where radec builds; togra waves at 7 where recruit still ecoes;
+  martel's opening diverges; recruit never plans Exterminators),
+  current-tracking + restore + unknown-preset throw.
+- ENEMY-AI-KNOBS.md: brain map, staged work, open decisions for the
+  joint session (UI shape, difficulty-vs-personality split, the
+  learning path to real .AIP files).
+- Verified: suites 1-4 + knobs green; boot-smoke + 20s soak clean
+  through the knob-wired brain.
+
 ## 2026-12-08d (z) — CK GUIDE digested (Parker's drop) + alliance MERGE rule fixed
 
 - Parker supplied the third Auran doc: the official Tactics Engine

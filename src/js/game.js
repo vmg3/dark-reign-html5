@@ -273,9 +273,15 @@ function Game()
 			$('.load-screen').hide();
 			$('.game').show();
 
-			// AI player loop (D10): red player gets a brain
+			// AI player loop (D10): red player gets a brain.
+			// 2026-12-08 (z, knobs task): the brain's difficulty comes from
+			// AIKnobs (ai/knobs.js). 'radec' is byte-for-byte the shipped
+			// behaviour; Parker's joint session picks the real knob surface.
 			if (this.players[PLAYER_COMPUTER1])
+			{
+				AIKnobs.apply(StrategyAI, AIKnobs.DEFAULT);
 				StrategyAI.init(PLAYER_COMPUTER1);
+			}
 
 			this.draw();
 
