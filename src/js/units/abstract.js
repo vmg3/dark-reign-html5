@@ -961,8 +961,35 @@ function AbstractUnit(pos_x, pos_y, player)
 	{
 		var sound_key = (this.isHuman()) ? 'healing' : 'fixed';
 		game.resources.playOnPosition(sound_key, false, this.position, true);
-		var pos = PathFinder.findNearestEmptyCell(this.action.target_position.x + 5, this.action.target_position.y, this._proto.move_mode);
-		this.orderMove(pos.x, pos.y);
+
+		// 2026-12-08 (z): pick a REACHABLE exit cell outside the hospital/repair
+		// bay so healed units never stay trapped inside the footprint.
+		var cur = this.getCell();
+		var tp = this.action.target_position || cur;
+		var probes = [
+			[tp.x + 5, tp.y], [tp.x - 1, tp.y], [tp.x, tp.y + 1],
+			[tp.x - 1, tp.y + 1], [tp.x + 2, tp.y + 2], [tp.x + 4, tp.y + 1]
+		];
+		var moved = false;
+		for (var i = 0; i < probes.length; ++i)
+		{
+			if (!MapCell.isCorrectCord(probes[i][0], probes[i][1]))
+				continue;
+			var pos = PathFinder.findNearestEmptyCell(probes[i][0], probes[i][1], this._proto.move_mode);
+			if (!pos)
+				continue;
+			this.orderMove(pos.x, pos.y);
+			if (this.move_path.length > 0)
+			{
+				moved = true;
+				break;
+			}
+		}
+		if (!moved)
+		{
+			this.action = {type: ''};
+			this.state = UNIT_STATE_STAND;
+		}
 	};
 	
 	this.triggerEvent = function(event, params)

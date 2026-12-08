@@ -155,32 +155,44 @@ var InterfaceMinimap = {
 		
 	_drawFogShroud: function()
 	{
-		if (!this._objects_ctx)
-			return
+		if (!this._objects_ctx || GAMECONFIG.reveal)
+			return;
 
-		var x, y, x_prop = CurrentLevel.minimap.x / CurrentLevel.size.x, y_prop = CurrentLevel.minimap.y / CurrentLevel.size.y, cur_position = 0;
-		var cell, img = this._objects_ctx.getImageData(0, 0, CurrentLevel.minimap.x, CurrentLevel.minimap.y);
-		
-		for (y = 0; y < CurrentLevel.minimap.y; ++y)
+		// 2026-12-08 (z, Firefox RFP fix): draw shroud/fog spans directly with
+		// fillRect instead of getImageData/putImageData (faster AND immune to
+		// Firefox canvas-readback randomization).
+		var ctx = this._objects_ctx;
+		var mw = CurrentLevel.minimap.x, mh = CurrentLevel.minimap.y;
+		var x_prop = mw / CurrentLevel.size.x, y_prop = mh / CurrentLevel.size.y;
+		var x, y, cell, mode, runStart, runMode;
+
+		for (y = 0; y < mh; ++y)
 		{
-			for (x = 0; x < CurrentLevel.minimap.x; ++x)
+			var cy = parseInt(y / y_prop);
+			runMode = 0;
+			runStart = 0;
+			for (x = 0; x <= mw; ++x)
 			{
-				cell = CurrentLevel.map_cells[parseInt(x/x_prop)][parseInt(y/y_prop)];
-				if (cell.shroud == 1 && !GAMECONFIG.reveal)  // 2026-11-27 (z): EXPLORE lights the minimap
+				if (x < mw)
 				{
-					img.data[cur_position] = 0;
-					img.data[cur_position + 1] = 0;
-					img.data[cur_position + 2] = 0;
+					cell = CurrentLevel.map_cells[parseInt(x / x_prop)][cy];
+					mode = (cell.shroud == 1) ? 2 : ((cell.fog == 0) ? 1 : 0);
 				}
-				else if (cell.fog == 0 && !GAMECONFIG.reveal)
+				else
 				{
-					img.data[cur_position] *= 0.7;
-					img.data[cur_position + 1] *= 0.7;
-					img.data[cur_position + 2] *= 0.7;
+					mode = 0;
 				}
-				cur_position += 4;
+				if (mode !== runMode)
+				{
+					if (runMode !== 0)
+					{
+						ctx.fillStyle = (runMode === 2) ? '#000000' : 'rgba(0,0,0,0.3)';
+						ctx.fillRect(runStart, y, x - runStart, 1);
+					}
+					runMode = mode;
+					runStart = x;
+				}
 			}
 		}
-		this._objects_ctx.putImageData(img, 0, 0);
 	}
 };

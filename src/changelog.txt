@@ -1,4 +1,37 @@
 
+## 2026-12-08h (z) — D24d: Firefox Strict/RFP compatibility + Bion/First-Aid Lab fix + scrollable Command Net chat
+
+Parker's live Firefox + playtest report ("ass kicked good and proper :)",
+Bion stuck in first aid lab, chat too small / no PgUp-PgDn, Firefox went
+black with only EXPLORE after 0.5s swirl):
+- Firefox privacy.resistFingerprinting / canvas-readback protection:
+  - Root cause: Firefox randomized ctx.getImageData() pixels, so FontDraw
+    found zero (255,0,255) glyph dividers, threw TypeError in menu.js right
+    after hiding .load-screen, and left only the stray #link_explore_launch.
+  - Precomputed static glyph widths for all 4 bitmap fonts in font.js (ZERO
+    getImageData); added FontDraw.canvasReadbackBlocked() + crisp retro SVG
+    data-URL fallback for menu/button/dialog text when RFP blocks toDataURL.
+  - resources.js: red-team recoloring skips getImageData under RFP (uses
+    GPU CSS hue-rotate filter instead) and stores the canvas directly (no
+    toDataURL roundtrip).
+  - minimap.js: _drawFogShroud rewritten with direct fillRect spans (zero
+    getImageData/putImageData, faster and RFP-proof).
+  - mouse.js: skips canvas toDataURL CSS pan cursor under RFP; yields
+    edge-scroll over #dr_comms.
+  - menu.html: moved #link_explore_launch inside #launch where it belongs.
+  - dr-relay.py: added Cache-Control: no-cache so F5 always pulls fresh code.
+- Bion stuck in First Aid Lab: FieldHospitalBuilding (53,5) overlapped
+  starting Bion (54,6) and Exterminator (56,6) on test1 -> shifted units
+  clear to (51,8) & (53,8), and hardened AbstractUnit.onHealed() to pick a
+  reachable exit cell outside the bay.
+- Command Net chat (dr-comms.js): widened to 480px, real scrolling
+  (overflowY: auto, mouse wheel + PageUp/PageDown + ▲/▼ buttons), [+]
+  expand/collapse height (220px <-> 55vh), 120-line history, smart
+  auto-scroll that doesn't yank you down while reading older messages.
+- Verified: Firefox 161 with privacy.resistFingerprinting=true renders both
+  menu.html and game.html#test1 with ZERO errors (visually screenshot-checked);
+  Chrome boot-smoke 7/7 clean; all 9 unit suites green.
+
 ## 2026-12-08g (z) — D24: THE ENEMY ACTUALLY FIGHTS BACK (per-player queues, rig base-building, harvesting, real attacks, commander picker)
 
 Parker's #1 steer (via Deep's review, seq 672): make the enemy genuinely

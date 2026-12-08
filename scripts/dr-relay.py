@@ -34,6 +34,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self._cors()
+        self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def do_GET(self):

@@ -72,6 +72,20 @@ function ResourseLoader()
 		canvas.width = img.width;
 		canvas.height = img.height;
 		
+		// 2026-12-08 (z, Firefox RFP fix): when canvas readback is randomized
+		// (privacy.resistFingerprinting), getImageData() would turn every red
+		// unit/building into static noise. Use GPU CSS hue-rotate instead, and
+		// store the canvas directly (no toDataURL() roundtrip).
+		var blocked = (typeof FontDraw !== 'undefined' && FontDraw.canvasReadbackBlocked && FontDraw.canvasReadbackBlocked());
+		if (blocked)
+		{
+			ctx.filter = 'hue-rotate(-55deg) saturate(2.5)';
+			ctx.drawImage(img, 0, 0);
+			ctx.filter = 'none';
+			self.items[key + color] = canvas;
+			return;
+		}
+
 		ctx.drawImage(img, 0, 0);
 		
 		var data = ctx.getImageData(0, 0, img.width, img.height), i, total = img.width * img.height * 4;
@@ -90,9 +104,7 @@ function ResourseLoader()
 		}
 		ctx.putImageData(data, 0, 0);
 		
-		var img2 = new Image();
-		img2.src = canvas.toDataURL();
-		self.items[key + color] = img2;
+		self.items[key + color] = canvas;
 	};
 	
 	this.setSoundVolume = function(vol)

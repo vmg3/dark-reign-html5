@@ -315,8 +315,12 @@ function GameMenu()
 	
 	this.makeLinkImage = function(text)
 	{
-		var size = self.fontNormal.getSize(text),
-			tmp_canvas = $('<canvas width="' + size + '" height="54"></canvas>'),
+		var size = self.fontNormal.getSize(text);
+		if (typeof FontDraw !== 'undefined' && FontDraw.canvasReadbackBlocked && FontDraw.canvasReadbackBlocked())
+		{
+			return 'url("' + FontDraw.makeSvgDataUrl(text, 18, null, ['#ffb020', '#ff4433', '#66ff55'], size) + '")';
+		}
+		var tmp_canvas = $('<canvas width="' + size + '" height="54"></canvas>'),
 			ctx = tmp_canvas.get(0).getContext('2d');
 		
 		self.fontNormal.drawOnCanvas(text, ctx, 0, 0);
@@ -356,7 +360,7 @@ $(function(){
 	}
 
 	var nav = window.location.hash;
-	if (nav) {
+	if (nav && game) {
 		game.navigate(nav)
 	}
 

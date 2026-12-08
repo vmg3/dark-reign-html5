@@ -69,6 +69,8 @@ var MousePointer = {
 
 	_cssCursor: function (row)
 	{
+		if (typeof FontDraw !== 'undefined' && FontDraw.canvasReadbackBlocked && FontDraw.canvasReadbackBlocked())
+			return null;
 		var key = 'row' + row[0];
 		if (!this._cssCursorCache[key])
 		{
@@ -191,7 +193,7 @@ var MousePointer = {
 				{
 					var hitEl = document.elementFromPoint(this.client.x, this.client.y);
 					var interactive = hitEl && hitEl.closest &&
-						hitEl.closest('.unit-image, .box, .tab, .ext-buttons, .top-panel, .map, .bottom-right, .resources, .scrolls, #minimap_viewport, #minimap_objects, input, textarea, select, label, button, a, .dk-button, .dk-checkbox, .dk-order-chk');
+						hitEl.closest('#dr_comms, .unit-image, .box, .tab, .ext-buttons, .top-panel, .map, .bottom-right, .resources, .scrolls, #minimap_viewport, #minimap_objects, input, textarea, select, label, button, a, .dk-button, .dk-checkbox, .dk-order-chk');
 					if (!interactive)
 					{
 						if (this.client.x < PANNING_FIELD_SIZE)

@@ -2339,8 +2339,10 @@ var CurrentLevel = {
 
         AbstractUnit.createNew(RaiderUnit, 54, 2, PLAYER_HUMAN, true);
         AbstractUnit.createNew(GuardianUnit, 54, 4, PLAYER_HUMAN, true);
-        AbstractUnit.createNew(BionUnit, 54, 6, PLAYER_HUMAN, true);
-        AbstractUnit.createNew(ExterminatorUnit, 56, 6, PLAYER_HUMAN, true);
+        // 2026-12-08 (z, Parker playtest: "bion stuck in first aid lab"): moved
+        // off FieldHospitalBuilding (53,5)'s 4x3 footprint (x53..56, y5..7)
+        AbstractUnit.createNew(BionUnit, 51, 8, PLAYER_HUMAN, true);
+        AbstractUnit.createNew(ExterminatorUnit, 53, 8, PLAYER_HUMAN, true);
         AbstractUnit.createNew(InfiltratorUnit, 56, 4, PLAYER_HUMAN, true);
 
         AbstractUnit.createNew(ShredderUnit, 38, 5, PLAYER_HUMAN, true);

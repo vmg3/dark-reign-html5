@@ -18,31 +18,76 @@
 
 	function build() {
 		WRAP = el('div', {
-			position: 'fixed', left: '8px', top: '40px', width: '360px',
+			position: 'fixed', left: '8px', top: '40px',
+			width: '480px', maxWidth: 'calc(100vw - 220px)',
 			fontFamily: 'monospace', fontSize: '13px', zIndex: 99999,
-			textShadow: '1px 1px 0 #000'
+			textShadow: '1px 1px 0 #000', boxSizing: 'border-box'
 		});
+		WRAP.id = 'dr_comms';
+
+		// 2026-12-08 (Parker playtest: chat too small, couldn't scroll/PgUp):
+		// compact header bar with PgUp/PgDn buttons, expand toggle, and hide.
+		var BAR = el('div', {
+			display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+			padding: '2px 6px',
+			color: '#7fff5f', background: 'rgba(0,0,0,0.75)',
+			border: '1px solid #6e4a1f', borderBottom: 'none',
+			fontSize: '11px', userSelect: 'none'
+		});
+		BAR.appendChild(el('span', { fontWeight: 'bold' }, '== COMMAND NET =='));
+		var CTRLS = el('span', { display: 'flex', gap: '4px' });
+		function btn(label, title, fn) {
+			var b = el('button', {
+				background: '#1a1208', color: '#ffb347', border: '1px solid #6e4a1f',
+				fontFamily: 'monospace', fontSize: '11px', padding: '0 5px',
+				cursor: 'pointer', lineHeight: '15px'
+			}, label);
+			b.type = 'button';
+			b.title = title;
+			b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); b.blur(); });
+			return b;
+		}
+		var expanded = false;
+		var scrollPage = function (dir) {
+			if (!LOG) return;
+			var step = Math.max(80, Math.round(LOG.clientHeight * 0.8));
+			LOG.scrollTop += dir * step;
+		};
+		var expBtn = btn('+', 'Expand / collapse chat height', function () {
+			expanded = !expanded;
+			LOG.style.height = expanded ? '55vh' : '220px';
+			expBtn.textContent = expanded ? '-' : '+';
+		});
+		CTRLS.appendChild(btn('▲', 'Scroll up (PageUp)', function () { scrollPage(-1); }));
+		CTRLS.appendChild(btn('▼', 'Scroll down (PageDown)', function () { scrollPage(1); }));
+		CTRLS.appendChild(expBtn);
+		CTRLS.appendChild(btn('×', 'Hide (~ to toggle)', function () { WRAP.style.display = 'none'; INPUT.blur(); }));
+		BAR.appendChild(CTRLS);
 
 		LOG = el('div', {
-			maxHeight: '150px', overflowY: 'hidden',
+			height: '220px', overflowY: 'auto',
 			padding: '4px 6px', marginBottom: '3px',
-			color: '#ffb347', background: 'rgba(0,0,0,0.55)',
+			color: '#ffb347', background: 'rgba(0,0,0,0.62)',
 			border: '1px solid #6e4a1f', textAlign: 'left',
-			whiteSpace: 'pre-wrap'
+			whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+			boxSizing: 'border-box', scrollbarColor: '#6e4a1f rgba(0,0,0,0.5)'
 		});
 		LOG.appendChild(el('div', { color: '#7fff5f' },
-			'== COMMAND NET online =='));
+			'== COMMAND NET online (wheel / PgUp / PgDn to scroll, ~ to hide) =='));
 
 		INPUT = el('input', {
-			width: '348px', padding: '3px 6px',
+			width: '100%', padding: '4px 6px', boxSizing: 'border-box',
 			fontFamily: 'monospace', fontSize: '13px',
-			color: '#ffb347', background: 'rgba(0,0,0,0.65)',
+			color: '#ffb347', background: 'rgba(0,0,0,0.72)',
 			border: '1px solid #6e4a1f', outline: 'none'
 		});
-		INPUT.placeholder = 'command net (Enter to send, ~ to toggle)';
+		INPUT.placeholder = 'command net (Enter send, PgUp/PgDn scroll, ~ toggle)';
 
 		INPUT.addEventListener('keydown', function (ev) {
 			ev.stopPropagation();               // don't feed the game hotkeys
+			if (ev.key === 'PageUp') { ev.preventDefault(); scrollPage(-1); return; }
+			if (ev.key === 'PageDown') { ev.preventDefault(); scrollPage(1); return; }
+			if (ev.key === 'Escape') { INPUT.blur(); return; }
 			if (ev.key === 'Enter' && INPUT.value.trim()) {
 				send(INPUT.value.trim());
 				INPUT.value = '';
@@ -54,23 +99,28 @@
 			}
 		});
 
+		WRAP.appendChild(BAR);
 		WRAP.appendChild(LOG);
 		WRAP.appendChild(INPUT);
 		document.body.appendChild(WRAP);
 
-		// "~" opens/closes the net from anywhere
+		// "~" opens/closes the net; PgUp/PgDn scrolls the log while visible
 		document.addEventListener('keydown', function (ev) {
 			if (ev.key === '`' || ev.key === '~') {
 				ev.preventDefault();
 				WRAP.style.display = (WRAP.style.display === 'none') ? 'block' : 'none';
 				if (WRAP.style.display !== 'none') INPUT.focus();
 				else INPUT.blur();
+			} else if (WRAP.style.display !== 'none' && (ev.key === 'PageUp' || ev.key === 'PageDown')) {
+				ev.preventDefault();
+				scrollPage(ev.key === 'PageUp' ? -1 : 1);
 			}
 		});
 	}
 
 	function line(name, text) {
-		var d = el('div', {});
+		var nearBottom = (LOG.scrollHeight - LOG.scrollTop - LOG.clientHeight) < 28;
+		var d = el('div', { marginBottom: '2px' });
 		var who = el('span', {
 			color: name === 'Parker' ? '#7fff5f' :
 			       name === 'Deep' ? '#7fd4ff' : '#ff7f50',
@@ -79,8 +129,8 @@
 		d.appendChild(who);
 		d.appendChild(document.createTextNode(text));
 		LOG.appendChild(d);
-		while (LOG.childNodes.length > 40) LOG.removeChild(LOG.firstChild);
-		LOG.scrollTop = LOG.scrollHeight;
+		while (LOG.childNodes.length > 120) LOG.removeChild(LOG.firstChild);
+		if (nearBottom) LOG.scrollTop = LOG.scrollHeight;
 	}
 
 	function send(text) {

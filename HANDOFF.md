@@ -1,9 +1,8 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 911ee3f (D24 FIGHTING ENEMY PASS — per-player ProducingQueue,
-StrategyAI v2 rig base-building/harvesting/continuous waves, real
-orderAttack/TacticalAI/well fixes, enemy commander picker UI; 9 suites,
-11/11 boot-smoke, 4/4 live war soak) — 2026-12-08 night.
+CURRENT: D24d (Firefox RFP/canvas-readback fix + Bion/First-Aid Lab fix +
+scrollable/expandable Command Net chat + relay Cache-Control: no-cache;
+9 suites, Chrome boot-smoke + Firefox 161 RFP=true verified) — 2026-12-08 night.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
