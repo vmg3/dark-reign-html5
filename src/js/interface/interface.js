@@ -46,6 +46,33 @@ var InterfaceGUI = {
 			.attr('src', game.fontDraw.getDataUrl('"Paths" Not Available'))
 		$('#panel_comms img')
 			.attr('src', game.fontDraw.getDataUrl('"Comms" Not Available'))
+
+		this.syncEnemyPicker();
+	},
+
+	// 2026-12-08 (z, D24c): populate and sync the in-game Menu enemy commander selector
+	syncEnemyPicker: function() {
+		var $sel = $('#menu_enemy_ai');
+		if (!$sel.length || typeof AIKnobs === 'undefined')
+			return;
+		if (!$sel.children().length) {
+			var keys = AIKnobs.list();
+			for (var i = 0; i < keys.length; ++i) {
+				var k = keys[i];
+				$('<option></option>').val(k).text(AIKnobs.presets[k].label).appendTo($sel);
+			}
+			$sel.on('change', function() {
+				var val = $(this).val();
+				if (game && game.setEnemyAI)
+					game.setEnemyAI(val);
+				this.blur();
+			});
+		}
+		var brain = (game && game.aiBrains && game.aiBrains.length)
+			? game.aiBrains[game.aiBrains.length - 1]
+			: (typeof StrategyAI !== 'undefined' ? StrategyAI : null);
+		var cur = (brain && brain.presetName) || AIKnobs.current || AIKnobs.DEFAULT;
+		$sel.val(cur);
 	},
 
 	toggleFullScreen: function() {

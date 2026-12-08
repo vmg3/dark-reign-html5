@@ -87,6 +87,27 @@ function GameMenu()
 				self.explore_mode = true;
 				self.startLevel();
 			});
+
+			// 2026-12-08 (z, D24c): Enemy AI commander selector + Sandbox / AI-vs-AI quick launch
+			self.selected_enemy = (typeof AIKnobs !== 'undefined') ? AIKnobs.DEFAULT : 'radec';
+			var $enemySel = $('#menu_enemy_select');
+			if ($enemySel.length && typeof AIKnobs !== 'undefined') {
+				var presets = AIKnobs.list();
+				for (var pi = 0; pi < presets.length; ++pi) {
+					var pk = presets[pi];
+					$('<option></option>').val(pk).text(AIKnobs.presets[pk].label).appendTo($enemySel);
+				}
+				$enemySel.val(self.selected_enemy).on('change', function() {
+					self.selected_enemy = $(this).val();
+				});
+			}
+			$('#link_sandbox_ls').on('click', function(){
+				document.location.href = 'game.html?enemy=' + encodeURIComponent(self.selected_enemy) + '#test1';
+			});
+			$('#link_spectate_ls').on('click', function(){
+				var sideA = (self.selected_enemy === 'martel') ? 'trilkin' : 'martel';
+				document.location.href = 'game.html?ai=' + encodeURIComponent(sideA + ',' + self.selected_enemy) + '#test1';
+			});
 			
 			self.getLevelInfo(function(info){
 				$('#level_name').css('background-image', 'url("' + self.fontRed.getDataUrl(info.name) + '")');
@@ -318,7 +339,10 @@ function GameMenu()
 	{
 		var side = $('#launch').attr("class") || 'fg';  // 2026-11-27 (z): EXPLORE from the brief defaults to the gentle FG raid
 		var suffix = self.explore_mode ? '-x' : '';  // 2026-11-27 (z): EXPLORE learner mode
-		document.location.href = 'game.html#' + side + self.current_level + suffix;
+		var query = (self.selected_enemy && self.selected_enemy !== 'radec')
+			? ('?enemy=' + encodeURIComponent(self.selected_enemy))
+			: '';
+		document.location.href = 'game.html' + query + '#' + side + self.current_level + suffix;
 	};
 }
 

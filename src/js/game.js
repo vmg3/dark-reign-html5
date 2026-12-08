@@ -327,9 +327,16 @@ function Game()
 			}
 			else if (this.players[PLAYER_COMPUTER1])
 			{
-				AIKnobs.apply(StrategyAI, AIKnobs.DEFAULT);
+				var enemyMatch = (location.search || '').match(/[?&]enemy=([^&]+)/);
+				var enemyPreset = enemyMatch ? decodeURIComponent(enemyMatch[1]).toLowerCase() : AIKnobs.DEFAULT;
+				if (!AIKnobs.presets[enemyPreset])
+					enemyPreset = AIKnobs.DEFAULT;
+				AIKnobs.apply(StrategyAI, enemyPreset);
 				StrategyAI.init(PLAYER_COMPUTER1);
+				console.info('Enemy AI: "' + AIKnobs.presets[enemyPreset].label + '"');
 			}
+			if (InterfaceGUI.syncEnemyPicker)
+				InterfaceGUI.syncEnemyPicker();
 
 			this.draw();
 
@@ -339,6 +346,22 @@ function Game()
 		};
 		
 		this._loadGameResources();
+	};
+
+	this.setEnemyAI = function(presetName)
+	{
+		if (typeof AIKnobs === 'undefined' || !AIKnobs.presets[presetName])
+			return null;
+		var brain = (this.aiBrains && this.aiBrains.length)
+			? this.aiBrains[this.aiBrains.length - 1]
+			: StrategyAI;
+		AIKnobs.apply(brain, presetName);
+		if (this.aiLabels)
+			this.aiLabels[brain.player_type] = AIKnobs.presets[presetName].label;
+		if (typeof InterfaceGUI !== 'undefined' && InterfaceGUI.syncEnemyPicker)
+			InterfaceGUI.syncEnemyPicker();
+		console.info('Enemy AI switched live -> "' + AIKnobs.presets[presetName].label + '"');
+		return AIKnobs.presets[presetName].label;
 	};
 
 	this.start = function()

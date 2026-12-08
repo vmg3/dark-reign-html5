@@ -128,7 +128,8 @@
 	<script type="text/javascript" src="js/shell/scroll.js"></script>
 	<script type="text/javascript" src="js/shell/main.js?v=20261206b"></script>
 	<script type="text/javascript" src="js/shell/archive.js"></script>
-	<script type="text/javascript" src="js/shell/menu.js?v=20261206b"></script>
+	<script type="text/javascript" src="js/ai/knobs.js?v=20261208b"></script>
+	<script type="text/javascript" src="js/shell/menu.js?v=20261208a"></script>
 	</head>
 	<body class="body-game">
 		<div class="shell-main">
@@ -153,6 +154,12 @@
 					<div class="dselect imp moovable" data-param="imp" data-to="launch" data-way="up"></div>
 					
 					<div id="level_name"></div>
+					<div id="ai_quick_bar" style="position:fixed;bottom:3.5%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(15,12,8,.82);border:1px solid #6b5a2e;border-radius:4px;padding:5px 10px;font:bold 11px 'Lucida Console',Monaco,monospace;color:#ffb020;white-space:nowrap;z-index:20;">
+						<label for="menu_enemy_select" style="letter-spacing:1px;">ENEMY:</label>
+						<select id="menu_enemy_select" style="background:#14100a;color:#ffd270;border:1px solid #6b5a2e;font:bold 11px 'Lucida Console',Monaco,monospace;padding:2px 5px;cursor:pointer;"></select>
+						<span id="link_sandbox_ls" style="cursor:pointer;color:#7fff5f;letter-spacing:1px;padding:2px 6px;border:1px solid #3c7a2e;border-radius:3px;" title="Play test1 sandbox vs selected enemy commander">SANDBOX</span>
+						<span id="link_spectate_ls" style="cursor:pointer;color:#7fd4ff;letter-spacing:1px;padding:2px 6px;border:1px solid #2e5f7a;border-radius:3px;" title="Watch Martel vs selected enemy commander battle on test1">AI VS AI</span>
+					</div>
 				</div>
 				
 				<div id="archive">
