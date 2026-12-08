@@ -1,4 +1,32 @@
 
+## 2026-12-08c (z) — .MAP BINARY FORMAT DECODED (loader RE + 97-map verification)
+
+The original .MAP format is solved. Method: disassembled DKREIGN.EXE's
+loader (cmp "MAP_" sites at VA 0x419501/0x41AC80; tail reader found via
+the version-probe caller chain), then verified empirically against all
+97 maps (82 ISO + 15 from Parker's extras packs) and against M01F.SCN
+ground truth (trees/buildings/regions).
+- Header: MAP_ + version 0x300 (+ legacy 0x200/0x210 accepted by the
+  probe) + dims + constant 2 (NOT terrain — same on every map).
+- Tiles: w*h raw 6-byte records. u16 = 12-bit field set (low 3 bits =
+  passability/type code: 7 on trees, 1 on ground in M01F), byte2 =
+  5-bit terrain class (loader mirrors it into runtime cell bits 10-14).
+  Legacy versions used 7-byte records + a bit-unpack loop (documented;
+  no such map in the wild).
+- Tail: intro {1, 256, payloadSize} + gate 2 + up to 16 RLE layers,
+  each rows × (u32 runlen + runlen×u16 (count,value)); every row sums
+  to width exactly. 10 grids used: five copies of passability-domain
+  mask A, three of mask B, all-1s, all-0s. Zone-id clusters on big
+  maps (M09F: ~100 domains). NOT terrain, NOT resources.
+- RESOURCES CLOSE: impmn = Taelon Mine / impww = Water Extractor live
+  in the .SCN as buildings (M01F: impmn×4, impww×6) — the port already
+  has both classes. A mission = .SCN + .MAP, nothing missing.
+- Tools: scripts/map-parse.js (<file> [--json] | --all <dir>) and
+  scripts/test-map.js (suite #7, 11 checks incl. M01F ground truth and
+  layer-identity rules). 97/97 maps parse clean, every RLE row sums to
+  width, payload consumed to the byte.
+- MAP-FORMAT.md: the full spec with loader addresses for future RE.
+
 ## 2026-12-08b (z) — PLAN 2 GROUNDWORK: scenario end conditions + alliances (aipmanual spec), .SCN/.END/.FSM parser
 
 Parker approved plan 1 then 2 in the pinned session (plan 1 = D23,
