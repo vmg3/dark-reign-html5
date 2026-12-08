@@ -1,7 +1,7 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: efc7de2 (CK Guide digested INFO-KIT-CK.md + Scenario.relMerged
-alliance merge rule) — 2026-12-08.
+CURRENT: 0826afc (Enemy AI KNOBS staged — ai/knobs.js, suite #8,
+ENEMY-AI-KNOBS.md has the joint-session agenda) — 2026-12-08 night.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
