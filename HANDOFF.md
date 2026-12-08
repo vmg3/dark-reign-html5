@@ -1,7 +1,7 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 76b4370 (Plan 2 groundwork: Scenario end conditions + alliances;
-.scn/.end/.fsm parser + corpus suite) — 2026-12-08.
+CURRENT: b53c177 (Plan 2: .MAP binary format DECODED — map-parse.js +
+test-map.js suite #7; MAP-FORMAT.md is the spec) — 2026-12-08.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
