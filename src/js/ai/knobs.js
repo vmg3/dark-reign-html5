@@ -26,7 +26,10 @@ var AIKnobs = {
 		// army. Still plays the whole game (eco -> army -> waves).
 		recruit: {
 			label: 'Recruit',
-			constants: { TICK_RUNS: 300, DEFEND_RADIUS: 8, ATTACK_ARMY_SIZE: 8, START_MONEY: 8000 },
+			constants: {
+				TICK_RUNS: 300, DEFEND_RADIUS: 8, ATTACK_ARMY_SIZE: 8,
+				START_MONEY: 8000, TARGET_TURRETS: 2, MAX_LAUNCH_PADS: 1
+			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
 				'20, "Freighter", NUMBER_TO_HAVE, 2;',
@@ -40,7 +43,10 @@ var AIKnobs = {
 		// constants and build program StrategyAI shipped with.
 		radec: {
 			label: 'Radec (default)',
-			constants: { TICK_RUNS: 100, DEFEND_RADIUS: 12, ATTACK_ARMY_SIZE: 4, START_MONEY: 15000 },
+			constants: {
+				TICK_RUNS: 100, DEFEND_RADIUS: 12, ATTACK_ARMY_SIZE: 4,
+				START_MONEY: 15000, TARGET_TURRETS: 4, MAX_LAUNCH_PADS: 1
+			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
 				'20, "Freighter", NUMBER_TO_HAVE, 2;',
@@ -52,10 +58,13 @@ var AIKnobs = {
 		},
 
 		// Benth Martel, the defender: wider perimeter, heavier economy,
-		// guardian-tilted — out-ecos you while you bounce off his turrets.
+		// guardian-tilted, fortifies with turrets & expands water pads.
 		martel: {
 			label: 'Martel (defensive)',
-			constants: { TICK_RUNS: 100, DEFEND_RADIUS: 18, ATTACK_ARMY_SIZE: 5, START_MONEY: 20000 },
+			constants: {
+				TICK_RUNS: 100, DEFEND_RADIUS: 18, ATTACK_ARMY_SIZE: 5,
+				START_MONEY: 20000, TARGET_TURRETS: 7, MAX_LAUNCH_PADS: 2
+			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
 				'20, "Freighter", NUMBER_TO_HAVE, 3;',
@@ -69,7 +78,10 @@ var AIKnobs = {
 		// Gregor Trilkin, merciless: thinks fast, waves at 3, raider-heavy.
 		trilkin: {
 			label: 'Trilkin (aggressive)',
-			constants: { TICK_RUNS: 60, DEFEND_RADIUS: 10, ATTACK_ARMY_SIZE: 3, START_MONEY: 20000 },
+			constants: {
+				TICK_RUNS: 60, DEFEND_RADIUS: 10, ATTACK_ARMY_SIZE: 3,
+				START_MONEY: 20000, TARGET_TURRETS: 3, MAX_LAUNCH_PADS: 2
+			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
 				'20, "Freighter", NUMBER_TO_HAVE, 2;',
@@ -83,7 +95,10 @@ var AIKnobs = {
 		// Togra. Everything at once, sooner, with more money. Good luck.
 		togra: {
 			label: 'Togra (nightmare)',
-			constants: { TICK_RUNS: 40, DEFEND_RADIUS: 14, ATTACK_ARMY_SIZE: 2, START_MONEY: 30000 },
+			constants: {
+				TICK_RUNS: 40, DEFEND_RADIUS: 14, ATTACK_ARMY_SIZE: 2,
+				START_MONEY: 30000, TARGET_TURRETS: 6, MAX_LAUNCH_PADS: 2
+			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
 				'20, "Freighter", NUMBER_TO_HAVE, 3;',
@@ -123,6 +138,7 @@ var AIKnobs = {
 
 		var parsed = EconomyAI.parseAIP(preset.ucp.join('\n'));
 		brain.ucp = EconomyAI.makeUCP('AIKNOBS_' + name.toUpperCase(), -1, -1, parsed.lines);
+		brain.presetName = name;
 
 		this.current = name;
 		return brain;

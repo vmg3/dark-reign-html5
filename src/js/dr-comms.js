@@ -235,19 +235,51 @@
 				break;
 			}
 
-			// 2026-12-06 (Parker): the classic 1997 codes over the wire —
-			// handy for remote players on the relay. Same surface as typing
-			// them in-game (js/cheats.js).
-			case 'darkpower':
-				if (window.DRCheats) DRCheats.fullPower();
-				break;
-			case 'darkinv':
-				if (window.DRCheats) DRCheats.toggleInv();
-				break;
-			case 'dark20000':
-				if (window.DRCheats) DRCheats.addCredits();
-				break;
-		}
+				// 2026-12-06 (Parker): the classic 1997 codes over the wire —
+				// handy for remote players on the relay. Same surface as typing
+				// them in-game (js/cheats.js).
+				case 'darkpower':
+					if (window.DRCheats) DRCheats.fullPower();
+					break;
+				case 'darkinv':
+					if (window.DRCheats) DRCheats.toggleInv();
+					break;
+				case 'dark20000':
+					if (window.DRCheats) DRCheats.addCredits();
+					break;
+
+				// 2026-12-08 (z, D24b): AI on the command wire — inspect status,
+				// hot-swap enemy commander preset mid-game, or trigger an attack.
+				case 'ai': {
+					var arg = (parts[1] || 'status').toLowerCase();
+					var brains = (game.aiBrains && game.aiBrains.length) ? game.aiBrains : [StrategyAI];
+					var enemyBrain = brains[brains.length - 1];
+					if (arg === 'status') {
+						var summaries = brains.map(function (br) {
+							var p = game.players[br.player_type];
+							var st = br._scan ? br._scan() : {};
+							var bCnt = 0;
+							for (var bk in (st.buildings || {})) bCnt += st.buildings[bk];
+							return (br.presetName || 'default') + '(p' + br.player_type + '): $' +
+								(p ? p._money : 0) + ' pwr ' + (p ? p._energy_current + '/' + p._energy_max : '?') +
+								' bld=' + bCnt + ' combat=' + (st.combat || 0) + ' posture=' + br.posture;
+						});
+						say(summaries.join(' | '));
+					} else if (arg === 'attack') {
+						var stA = enemyBrain._scan ? enemyBrain._scan() : {};
+						enemyBrain._executeAttack(stA.base_pos);
+						say((enemyBrain.presetName || 'AI') + ' ordered immediate assault');
+					} else if (typeof AIKnobs !== 'undefined' && AIKnobs.presets[arg]) {
+						AIKnobs.apply(enemyBrain, arg);
+						if (game.aiLabels) game.aiLabels[enemyBrain.player_type] = AIKnobs.presets[arg].label;
+						say('enemy commander switched live -> ' + AIKnobs.presets[arg].label);
+					} else {
+						var list = (typeof AIKnobs !== 'undefined') ? AIKnobs.list().join('/') : '';
+						say('usage: !ai [status|attack|' + list + ']');
+					}
+					break;
+				}
+			}
 	}
 
 	function poll() {

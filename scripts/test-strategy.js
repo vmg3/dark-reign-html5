@@ -117,6 +117,132 @@ check('mixed-type UCP: ratio tier skipped with error, lower tier still plans',
 	JSON.stringify({ errors: d.errors, actions: d.actions }));
 StrategyAI.ucp = StrategyAI._makeDefaultUCP();
 
+// ---- 9. D24b live mode: non-blocking waves & defense ----------------------
+// Wave 1 already out fighting (combat=6, idle_combat=0) -> keeps building Wave 2!
+d = StrategyAI.decide(state({ combat: 6, idle_combat: 0, counts: { 'Construction Rig': 1, 'Freighter': 2 } }));
+check('live mode: active wave out (idle_combat=0) does NOT freeze production',
+	d.actions.length === 1 && d.actions[0].type === 'build',
+	JSON.stringify(d.actions));
+
+// Wave ready (idle_combat=4) -> attacks AND keeps building in the same tick!
+d = StrategyAI.decide(state({ combat: 4, idle_combat: 4, counts: { 'Construction Rig': 1, 'Freighter': 2 } }));
+check('live mode: idle_combat at threshold attacks AND continues building',
+	d.actions.some(function(a) { return a.type === 'attack'; }) &&
+	d.actions.some(function(a) { return a.type === 'build'; }),
+	JSON.stringify(d.actions));
+
+// Under attack in live mode -> defends AND continues producing
+d = StrategyAI.decide(state({ combat: 2, idle_combat: 2, threat_pos: { x: 60, y: 100 }, counts: { 'Construction Rig': 1, 'Freighter': 2 } }));
+check('live mode: threat dispatches defend AND continues producing',
+	d.actions.some(function(a) { return a.type === 'defend'; }) &&
+	d.actions.some(function(a) { return a.type === 'build'; }),
+	JSON.stringify(d.actions));
+
+// ---- 10. D24b rig-driven base building (chooseBuilding) -------------------
+var BLD_PRICES = {
+	'Headquarter 1': 750,
+	'Taelon Power Generator': 2000,
+	'Water Launch Pad': 2500,
+	'Training Facility': 1500,
+	'Assembly Plant': 2000,
+	'Plasma Turret': 1000
+};
+var BLD_CAN = {
+	'Headquarter 1': true,
+	'Taelon Power Generator': true,
+	'Water Launch Pad': true,
+	'Training Facility': true,
+	'Assembly Plant': true,
+	'Plasma Turret': true
+};
+function bldState(buildings, extra)
+{
+	var base = state({
+		idle_combat: 0,
+		has_idle_rig: true,
+		buildings: buildings,
+		building_in_progress: {},
+		building_prices: BLD_PRICES,
+		buildable_buildings: BLD_CAN,
+		energy_low: false,
+		energy_potential: 0,
+		energy_current: 400
+	});
+	for (var k in (extra || {})) base[k] = extra[k];
+	return base;
+}
+
+var bp = StrategyAI.chooseBuilding(bldState({}));
+check('rig planner: empty base (fg1) builds Headquarter 1 first',
+	bp && bp.build === 'Headquarter 1', JSON.stringify(bp));
+
+bp = StrategyAI.chooseBuilding(bldState({ 'Headquarter 1': 1 }, { energy_low: true }));
+check('rig planner: HQ up, 0 power -> builds Taelon Power Generator',
+	bp && bp.build === 'Taelon Power Generator', JSON.stringify(bp));
+
+// Generator exists & charging (energy_potential 1000 >= energy_current 600) -> no duplicate power plant!
+bp = StrategyAI.chooseBuilding(bldState({ 'Headquarter 1': 1, 'Taelon Power Generator': 1 },
+	{ energy_low: true, energy_potential: 1000, energy_current: 600 }));
+check('rig planner: charging generator suppresses duplicate power plant -> builds Water Launch Pad',
+	bp && bp.build === 'Water Launch Pad', JSON.stringify(bp));
+
+bp = StrategyAI.chooseBuilding(bldState({ 'Headquarter 1': 1, 'Taelon Power Generator': 1, 'Water Launch Pad': 1 }));
+check('rig planner: core eco up -> builds Training Facility',
+	bp && bp.build === 'Training Facility', JSON.stringify(bp));
+
+bp = StrategyAI.chooseBuilding(bldState({
+	'Headquarter 1': 1, 'Taelon Power Generator': 1, 'Water Launch Pad': 1, 'Training Facility': 1
+}));
+check('rig planner: Training up -> builds Assembly Plant',
+	bp && bp.build === 'Assembly Plant', JSON.stringify(bp));
+
+// Full core base + Martel-style expansion -> 2nd Water Pad when free well exists
+var expander = Object.create(StrategyAI);
+expander.MAX_LAUNCH_PADS = 2;
+expander.TARGET_TURRETS = 6;
+var fullCore = {
+	'Headquarter 1': 1, 'Taelon Power Generator': 1, 'Water Launch Pad': 1,
+	'Training Facility': 1, 'Assembly Plant': 1, 'Plasma Turret': 4
+};
+bp = expander.chooseBuilding(bldState(fullCore, { has_free_well: true, money: 5000 }));
+check('rig planner: rich expander builds 2nd Water Launch Pad near free well',
+	bp && bp.build === 'Water Launch Pad', JSON.stringify(bp));
+
+bp = expander.chooseBuilding(bldState(fullCore, { has_free_well: false, money: 5000 }));
+check('rig planner: below TARGET_TURRETS builds Plasma Turret',
+	bp && bp.build === 'Plasma Turret', JSON.stringify(bp));
+
+// Critical saving: low money while needing Power holds combat spend, allows workers
+d = StrategyAI.decide(bldState({ 'Headquarter 1': 1 }, {
+	energy_low: true, money: 1200,
+	counts: { 'Construction Rig': 1, 'Freighter': 2 }
+}));
+check('critical saving: holds combat units while saving for Power Generator',
+	!d.actions.some(function(a) { return a.type === 'build'; }),
+	JSON.stringify(d.actions));
+
+// Unbuildable vs upgradable UCP fallthrough
+d = StrategyAI.decide(state({
+	idle_combat: 0,
+	counts: { 'Construction Rig': 1 },
+	buildable: { 'Freighter': false, 'Spider Bike': false, 'Raider': true },
+	upgradable: { 'Freighter': false, 'Spider Bike': false, 'Raider': false }
+}));
+check('locked non-upgradable tier (no Assembly yet) falls through to unlocked Raider',
+	d.actions.some(function(a) { return a.type === 'build' && a.item === 'Raider'; }),
+	JSON.stringify(d.actions));
+
+d = StrategyAI.decide(state({
+	idle_combat: 0,
+	counts: { 'Construction Rig': 1, 'Freighter': 2, 'Spider Bike': 2, 'Raider': 2, 'Guardian': 40 },
+	total_units: 12,
+	buildable: { 'Exterminator': false, 'Guardian': true },
+	upgradable: { 'Exterminator': true }
+}));
+check('upgrade-gated Exterminator still picked when upgradable=true (triggers _tryUpgradeFor)',
+	d.actions.some(function(a) { return a.type === 'build' && a.item === 'Exterminator'; }),
+	JSON.stringify(d.actions));
+
 // ---- summary ---------------------------------------------------------------
 console.log('');
 if (failures)

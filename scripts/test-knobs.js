@@ -129,6 +129,9 @@ check('two brains: separate UCP objects',
 check('two brains: same state, different verdicts',
 	JSON.stringify(sideA.decide(state({ combat: 4, counts: {}, total_units: 4 })).actions) !==
 	JSON.stringify(sideB.decide(state({ combat: 4, counts: {}, total_units: 4 })).actions));
+check('building personality knobs differ: martel fortifies more than trilkin/recruit',
+	sideA.TARGET_TURRETS > sideB.TARGET_TURRETS && sideA.MAX_LAUNCH_PADS === 2 &&
+	AIKnobs.presets.recruit.constants.TARGET_TURRETS < AIKnobs.presets.martel.constants.TARGET_TURRETS);
 
 console.log(failures ? '\n' + failures + ' FAILURE(S)' : '\nALL PASS');
 process.exit(failures ? 1 : 0);
