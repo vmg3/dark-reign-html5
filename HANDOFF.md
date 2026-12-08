@@ -1,7 +1,7 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 0826afc (Enemy AI KNOBS staged — ai/knobs.js, suite #8,
-ENEMY-AI-KNOBS.md has the joint-session agenda) — 2026-12-08 night.
+CURRENT: fb46687 (AI-VS-AI SPECTATE — game.html?ai=<presetA>,<presetB>
+#level; knobs staged, suite #8 at 14 checks) — 2026-12-08 night.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
