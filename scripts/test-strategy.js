@@ -243,6 +243,11 @@ check('upgrade-gated Exterminator still picked when upgradable=true (triggers _t
 	d.actions.some(function(a) { return a.type === 'build' && a.item === 'Exterminator'; }),
 	JSON.stringify(d.actions));
 
+// ---- 11. D24b regression: orderAttack passes {type:'object', objid} -------
+var desc = StrategyAI._makeTarget({ uid: 42, is_building: true });
+check('_makeTarget wraps game object into WeaponHolder target descriptor',
+	desc && desc.type === 'object' && desc.objid === 42, JSON.stringify(desc));
+
 // ---- summary ---------------------------------------------------------------
 console.log('');
 if (failures)

@@ -999,7 +999,7 @@ AbstractUnit.createNew = function(obj, x, y, player, instant_build)
 	game.objects[uid].markCellsOnMap(uid);
 	game.objects[uid].changeFogState(1);
 	
-	if (!instant_build)
+	if (!instant_build && player == PLAYER_HUMAN)
 		InterfaceSoundQueue.addSound('unit_completed');
 	
 	return game.objects[uid];

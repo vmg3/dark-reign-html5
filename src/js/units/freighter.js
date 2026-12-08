@@ -90,6 +90,31 @@ function FreighterUnit(pos_x, pos_y, player)
 		return true;
 	};
 	
+	this._findReachableResource = function(proto, from_cell)
+	{
+		var best = null, best_len = 99999, k, o, c, p;
+		for (k in game.objects)
+		{
+			o = game.objects[k];
+			if (!o || !(o instanceof proto) || o.player != PLAYER_NEUTRAL)
+				continue;
+			if (o.res_now !== undefined && o.res_now <= 0)
+				continue;
+			c = o.getCell();
+			// Skip wells/mines whose pickup cell (x+1, y+1) is obstructed by a building/obstacle
+			if (CurrentLevel.map_cells[c.x + 1] && CurrentLevel.map_cells[c.x + 1][c.y + 1] &&
+				CurrentLevel.map_cells[c.x + 1][c.y + 1].type != CELL_TYPE_EMPTY)
+				continue;
+			p = PathFinder.findPath(from_cell.x, from_cell.y, c.x + 1, c.y + 1, this._proto.move_mode, false);
+			if (p.length > 0 && p.length < best_len)
+			{
+				best_len = p.length;
+				best = o;
+			}
+		}
+		return best;
+	};
+
 	this.orderHarvest = function(obj, play_sound)
 	{
 		var cell = this.getCell(), tmp;
@@ -104,7 +129,7 @@ function FreighterUnit(pos_x, pos_y, player)
 			
 			this._res_type = RESOURCE_TAELON;
 			this.action.building = obj.uid;
-			tmp = game.findNearestInstance(TaelonMineBuilding, PLAYER_NEUTRAL, cell.x, cell.y);
+			tmp = this._findReachableResource(TaelonMineBuilding, cell);
 			
 			if (tmp === null)
 				return;
@@ -132,7 +157,7 @@ function FreighterUnit(pos_x, pos_y, player)
 			
 			this._res_type = RESOURCE_WATER;
 			this.action.building = obj.uid;
-			tmp = game.findNearestInstance(WaterWellBuilding, PLAYER_NEUTRAL, cell.x, cell.y);
+			tmp = this._findReachableResource(WaterWellBuilding, cell);
 			
 			if (tmp === null)
 				return;

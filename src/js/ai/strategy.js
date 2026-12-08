@@ -844,7 +844,13 @@ var StrategyAI = {
 			else if (obj.player === PLAYER_NEUTRAL &&
 				obj instanceof WaterWellBuilding && obj.res_now > 50)
 			{
-				wells.push(obj);
+				var wcell = obj.getCell();
+				if (typeof CurrentLevel === 'undefined' || !CurrentLevel.map_cells ||
+					!CurrentLevel.map_cells[wcell.x + 1] ||
+					CurrentLevel.map_cells[wcell.x + 1][wcell.y + 1].type === CELL_TYPE_EMPTY)
+				{
+					wells.push(obj);
+				}
 			}
 		}
 
@@ -988,6 +994,16 @@ var StrategyAI = {
 
 	// ---- combat execution -------------------------------------------------
 
+	// 2026-12-08 (z, D24b): WeaponHolder.canAttackTarget() requires the
+	// {type:'object', objid:uid} descriptor — raw game objects were silently
+	// rejected by orderAttack() since D10!
+	_makeTarget: function(obj)
+	{
+		if (!obj) return null;
+		if (obj.type === 'object' && obj.objid !== undefined) return obj;
+		return { type: 'object', objid: obj.uid };
+	},
+
 	_executeDefend: function(pos)
 	{
 		var target = this._nearestEnemyTo(pos, false);
@@ -997,10 +1013,11 @@ var StrategyAI = {
 		}
 
 		this.posture = 'defend';
+		var desc = this._makeTarget(target);
 		var units = this._idleCombatUnits();
 		for (var i = 0; i < units.length; ++i)
 		{
-			units[i].orderAttack(target, false);
+			units[i].orderAttack(desc, false);
 		}
 	},
 
@@ -1022,7 +1039,7 @@ var StrategyAI = {
 				var next = this._nearestEnemyTo(c, false);
 				if (next)
 				{
-					u.orderAttack(next, false);
+					u.orderAttack(this._makeTarget(next), false);
 				}
 			}
 		}
@@ -1132,9 +1149,10 @@ var StrategyAI = {
 		}
 
 		this.posture = 'attack';
+		var desc = this._makeTarget(target);
 		for (var i = 0; i < units.length; ++i)
 		{
-			units[i].orderAttack(target, false);
+			units[i].orderAttack(desc, false);
 		}
 	},
 

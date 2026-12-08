@@ -2396,7 +2396,9 @@ var CurrentLevel = {
         AbstractUnit.createNew(ConstructionRigUnit, 65, 110, PLAYER_COMPUTER1, true);
         AbstractBuilding.createNew(PlasmaTurretBuilding, 58, 103, PLAYER_COMPUTER1, true);
         AbstractBuilding.createNew(PlasmaTurretBuilding, 74, 100, PLAYER_COMPUTER1, true);
-        AbstractBuilding.createNew(PlasmaTurretBuilding, 63, 86, PLAYER_COMPUTER1, true);
+        // 2026-12-08 (z, D24b): shifted 4 cells west off WaterWellBuilding (63,85)'s
+        // pickup cell (64,86) — overlapping turret blocked Red's freighters forever.
+        AbstractBuilding.createNew(PlasmaTurretBuilding, 59, 86, PLAYER_COMPUTER1, true);
         AbstractBuilding.createNew(PlasmaTurretBuilding, 75, 70, PLAYER_COMPUTER1, true);
 
         // PLAYER_COMPUTER1 starter base (D10 — the AI loop needs factories:

@@ -24,43 +24,52 @@ var TacticalAI = {
 				break;
 				
 			case 'standing_too_far':
-				var pos = MapCell.pixelToCell(unit.parts[params.part].weapon.getTargetPosition());
-				pos = PathFinder.findNearestEmptyCell(pos.x, pos.y, unit._proto.move_mode);
+				var weapon = unit.parts[params.part].weapon;
+				var tcell = MapCell.pixelToCell(weapon.getTargetPosition());
+				var pos = PathFinder.findNearestEmptyCell(tcell.x, tcell.y, unit._proto.move_mode);
 				if (pos !== null)
 					unit._move(pos.x, pos.y);
-				else
-					unit.state = UNIT_STATE_STAND;
+
+				// 2026-12-08 (z, D24b): findNearestEmptyCell ignores reachability and
+				// can pick a cliff/river pocket behind the target (e.g. test1's front
+				// plasma turret at (66,11) -> pocket (68,11)). Fall back to sampling
+				// approach cells within weapon range biased toward the attacker.
+				if (!pos || unit.move_path.length === 0)
+				{
+					var ucell = unit.getCell();
+					var maxR = Math.max(3, Math.ceil(weapon.getMaxRange()));
+					var dirs = [
+						[0, -1], [0, 1], [-1, 0], [1, 0],
+						[-1, -1], [1, -1], [-1, 1], [1, 1]
+					];
+					var candidates = [];
+					for (var r = 1; r <= maxR; ++r)
+					{
+						for (var d = 0; d < dirs.length; ++d)
+						{
+							var cx = tcell.x + dirs[d][0] * r;
+							var cy = tcell.y + dirs[d][1] * r;
+							if (!MapCell.isCorrectCord(cx, cy)) continue;
+							if (!MapCell.canStepInto(cx, cy, unit._proto.move_mode)) continue;
+							var ddx = cx - ucell.x, ddy = cy - ucell.y;
+							candidates.push({ x: cx, y: cy, d2: ddx * ddx + ddy * ddy });
+						}
+					}
+					candidates.sort(function(a, b) { return a.d2 - b.d2; });
+					for (var c = 0; c < candidates.length && c < 12; ++c)
+					{
+						unit._move(candidates[c].x, candidates[c].y);
+						if (unit.move_path.length > 0)
+							break;
+					}
+				}
+
+				if (unit.move_path.length === 0)
+					unit.orderWait(1000);
 				break;
 				
 			case 'tactic_changed':
 				break;
-		}
-	},
-
-	_planTactic(unit) {
-		// Find something to spent you input 
-
-		// TODO I under attack ?
-
-		// TODO Can i build something?
-		// - haveEnoughMoney
-
-		var action_state_options = {
-			object: IMHeadquarterBuilding,
-			requested_unit: 1,
-			pos: unit.position
-		};
-		
-		var canBuildBuilding = AbstractBuilding.canBuild(
-			action_state_options.object, 
-			action_state_options.pos.x, 
-			action_state_options.pos.y, 
-			unit
-		);
-
-		if (canBuildBuilding) {
-			unit.orderBuild(pos.x, pos.y, action_state_options.object);
-			game.cleanActionState();
 		}
 	},
 		
@@ -73,11 +82,6 @@ var TacticalAI = {
 		 */
 		if (unit.state != UNIT_STATE_STAND) {
 			return;
-		}
-
-		var player_type = game.players[unit.player].type;
-		if (player_type == PLAYER_COMPUTER1) {
-			this._planTactic(unit)
 		}
 		
 		if (this._noAmmo(unit))
@@ -160,12 +164,8 @@ var TacticalAI = {
 		if (unit.is_building)
 			return;
 		
-		if (
-			unit.state != UNIT_STATE_STAND
-		) {
-			//console.log('should have stopped')
-			//return;
-		}
+		if (unit.state != UNIT_STATE_STAND)
+			return;
 		
 		if (!game.objects[params.attacker])
 			return;
@@ -177,7 +177,8 @@ var TacticalAI = {
 			pos2 = game.objects[params.attacker].getCell(), 
 			alpha, distance, new_x, new_y;
 		
-		var canAttack = unit.isCanAttackTarget({type: 'object', objid: params.attacker});
+		var targetDesc = {type: 'object', objid: params.attacker};
+		var canAttack = unit.isCanAttackTarget(targetDesc);
 		if (canAttack)
 		{
 			//Run toward
@@ -194,20 +195,16 @@ var TacticalAI = {
 		new_x = Math.round(Math.sin(alpha)*distance + pos1.x);
 		new_y = Math.round(Math.cos(alpha)*distance + pos1.y);
 		
-		// Attack
+		// Attack — pass target descriptor {type:'object', objid} (D24b)
 		if (canAttack) {
-			console.log('orderAttack', params.attacker)
-			unit.orderAttack(params.attacker);
+			unit.orderAttack(targetDesc);
 
 		// Get closer
 		} else if (MapCell.isCorrectCord(new_x, new_y)) {
-			console.log('orderMove', new_x, new_y)
 			unit.orderMove(new_x, new_y);
 		
 		//Or run to random cell
 		} else if (unit.move_path.length == 0) {
-			console.log('move closer to ', params.attacker)
-			console.log('_runToRandom', unit)
 			this._runToRandom(unit);
 		}
 		
