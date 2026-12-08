@@ -1,4 +1,22 @@
 
+## 2026-12-08d (z) — CK GUIDE digested (Parker's drop) + alliance MERGE rule fixed
+
+- Parker supplied the third Auran doc: the official Tactics Engine
+  Construction Kit Guide (18pp). Digested as INFO-KIT-CK.md:
+  tilesets = 16 tiles x 8 variations (tile 1 water, 11-16 = the
+  Autoridge hill/cliff set, 4 blend masks), elevation = 10 levels
+  affecting LOS+movement (the port's missing elevation model),
+  overlays = unowned scenery (= SCN AddThingAt), resources + civilians
+  on the Neutral team (= impmn/impww SCN buildings), path modes
+  PingPong/Loop/OnceToEnd (= SetSOrderTrail words), orders Scout/
+  Harass/Search&Destroy (= port TACTIC_ORDER_*), map limits 20x20 to
+  500x500, CK ships the DEF_*.FSM library.
+- FIDELITY FIX from the Players Menu: "only one side has to be an
+  enemy for both to be enemies, but both must be allies to ally" —
+  Scenario.relMerged() now merges both teams' views and the kill-all
+  checks use it (one-sided enemy declarations now bite).
+- test-scenario.js: +2 merged-view checks (18 total).
+
 ## 2026-12-08c (z) — .MAP BINARY FORMAT DECODED (loader RE + 97-map verification)
 
 The original .MAP format is solved. Method: disassembled DKREIGN.EXE's

@@ -82,5 +82,19 @@ Scenario.reset();
 check('reset: back to legacy', Scenario.alliance === null &&
 	Scenario.checkGameOver(mk([1, 2])) === null);
 
+/* ---- merged alliance view (CK guide, Players Menu) ----
+ * "Only one side has to be an enemy for both to become enemies, but
+ * both sides have to be set to allies for them to ally." */
+Scenario.setup([
+	[2, 0, 2],   // 0 calls 1 ENEMY but 2 ALLY
+	[2, 2, 1],   // 1 calls 0 ALLY (one-sided!), 2 neutral
+	[2, 1, 2],
+], 0);
+check('merged: one-sided enemy -> ENEMY (0<->1)',
+	Scenario.relMerged(0, 1) === 0 && Scenario.relMerged(1, 0) === 0);
+check('merged: ally + neutral -> NEUTRAL (0<->1 needs both)',
+	Scenario.relMerged(0, 2) === 2 && Scenario.relMerged(1, 2) === 1);
+Scenario.reset();
+
 console.log(failures ? '\n' + failures + ' FAILURE(S)' : '\nALL PASS');
 process.exit(failures ? 1 : 0);

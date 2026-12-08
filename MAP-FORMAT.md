@@ -31,6 +31,13 @@ TILE ARRAY  (width*height records of 6 bytes, v0x300, read RAW)
        - byte2 = terrain class (5 bits; the loader copies it into the
          runtime cell bits 0-4 AND mirrors it to bits 10-14 at
          0x419b76). Class histograms per map are stable.
+       - TILE SEMANTICS (CK guide, Terrain Menu): a tileset is 16
+         tiles × 8 variations, 24×24 px. Tile 1 = water, 2-4 normal
+         ground, 5-6 muddy, 7-8 rough, 9-10 road/building base,
+         11-12 hill slopes, 13-16 cliffs (the Autoridge set). The
+         12-bit u16 very likely packs tile index + variation (+ blend
+         mask); correlate against the tile art when the FTG/SPR
+         decode lands (PAKUTILS source has the .FTG format).
 
 LEGACY PATH (version 0x200/0x210 only): 7-byte records + bit-unpack
 loop producing the same in-memory 6-byte cell:

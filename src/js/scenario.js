@@ -54,6 +54,22 @@ var Scenario = {
 		return (row && row[b] !== undefined) ? row[b] : 1;
 	},
 
+	/* The GAME's merged view (CK guide, Players Menu: "only one side has
+	 * to be an enemy for both to become enemies, but both sides have to
+	 * be set to allies for them to ally"). End-condition checks must use
+	 * this, not one team's raw view. */
+	relMerged: function(a, b)
+	{
+		if (a === b)
+			return 2;
+		var ab = this.rel(a, b), ba = this.rel(b, a);
+		if (ab === 0 || ba === 0)
+			return 0;
+		if (ab === 2 && ba === 2)
+			return 2;
+		return 1;
+	},
+
 	/* Counts living units + buildings per player, then applies the end
 	 * rules. Returns 'win' | 'lose' | null (null = game goes on). */
 	checkGameOver: function(objects)
@@ -85,7 +101,7 @@ var Scenario = {
 		{
 			for (var r = 0; r < PLAYERS_COUNT; r++)
 			{
-				if (r === t || self.rel(t, r) === 2)
+				if (r === t || self.relMerged(t, r) === 2)
 					continue;
 				if (alive(r))
 					return false;
@@ -96,7 +112,7 @@ var Scenario = {
 		// My side (me + my allies) still fields something?
 		var sideAlive = alive(me);
 		for (var s = 0; s < PLAYERS_COUNT && !sideAlive; s++)
-			if (s !== me && this.rel(me, s) === 2 && alive(s))
+			if (s !== me && this.relMerged(me, s) === 2 && alive(s))
 				sideAlive = true;
 
 		// Lose first: another team satisfied its kill-all, or our whole
@@ -104,7 +120,7 @@ var Scenario = {
 		// another team wins"; donations can still bring a team back).
 		for (var q = 0; q < PLAYERS_COUNT; q++)
 		{
-			if (q === me || this.rel(me, q) === 2)
+			if (q === me || this.relMerged(me, q) === 2)
 				continue;
 			if (teamWon(q) && !sideAlive)
 				return 'lose';
@@ -116,7 +132,7 @@ var Scenario = {
 		var iWon = true;
 		for (var p = 0; p < PLAYERS_COUNT; p++)
 		{
-			if (p === me || this.rel(me, p) === 2)
+			if (p === me || this.relMerged(me, p) === 2)
 				continue;
 			if (alive(p))
 			{
