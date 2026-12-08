@@ -235,7 +235,7 @@ function FreighterUnit(pos_x, pos_y, player)
 	
 	this._setLoadSpeed = function()
 	{
-		if (this.res_type == RESOURCE_TAELON)
+		if (this._res_type == RESOURCE_TAELON)
 		{
 			this._load_speed = 0.2;
 			this._unload_speed = 0.5;

@@ -1,5 +1,10 @@
 var ActionsHeap = {
 	_heap: {},
+
+	reset: function()
+	{
+		this._heap = {};
+	},
 		
 	add: function(object_id, type, act_info)
 	{

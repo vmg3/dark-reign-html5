@@ -200,6 +200,23 @@ function Game()
 		this.selected_info = {};
 		this.tactical_groups = {};
 		this._err_once = {};   // D16 isolation ledger resets per level
+		if (typeof ActionsHeap !== 'undefined' && ActionsHeap.reset)
+			ActionsHeap.reset();
+
+		// 2026-12-08 (z, D24a): reset per-player building counts on level init/restart
+		// so restart() never leaks counts from the previous match.
+		var resetBuildings = CurrentLevel.getAvailableBuildings();
+		for (var rb_p in resetBuildings)
+		{
+			for (var rb_i = 0; rb_i < resetBuildings[rb_p].length; ++rb_i)
+			{
+				var bp = resetBuildings[rb_p][rb_i];
+				if (bp && bp.count)
+					bp.count = Array.factory(PLAYERS_COUNT, 0);
+				if (bp && bp.can_upgrade_now)
+					bp.can_upgrade_now = Array.factory(PLAYERS_COUNT, false);
+			}
+		}
 
 		//Flags
 		this.action_state = 0;
@@ -1294,13 +1311,13 @@ function Game()
 			this.stop();
 
 			// 2026-12-08 (z, spectate): in AI-vs-AI the dialog names the
-			// winning commander. winner=true means the human slot's side
-			// SURVIVED (legacy sense: COMPUTER1 lost), so flip accordingly.
+			// winning commander. winner=true means Side A (PLAYER_HUMAN)
+			// survived; winner=false means Side B (PLAYER_COMPUTER1) won.
 			var overText = winner ? 'Victory' : 'Game Over';
 			if (this.aiLabels)
 			{
-				var loserSide = winner ? PLAYER_COMPUTER1 : PLAYER_HUMAN;
-				overText = (this.aiLabels[loserSide] || 'Side') + ' wins';
+				var winnerSide = winner ? PLAYER_HUMAN : PLAYER_COMPUTER1;
+				overText = (this.aiLabels[winnerSide] || 'Side') + ' wins';
 			}
 			this.dialog.setOptions({
 				text: overText,

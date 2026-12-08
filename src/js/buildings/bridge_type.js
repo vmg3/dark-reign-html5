@@ -79,9 +79,10 @@ var BridgeTypeBuilding = {
 		MousePointer.mouse_ctx.restore();
 	},
 		
-	canBuild: function(obj, x, y, unit)
+	canBuild: function(obj, x, y, unit, player)
 	{
 		var i = -1;
+		var check_shroud = (player === undefined || player == PLAYER_HUMAN);
 
 		if (!BridgeTypeBuilding.isCorrectLandForBuild(x, y, obj.cell_size.x, obj.cell_size.y))
 			return false;
@@ -103,7 +104,7 @@ var BridgeTypeBuilding = {
 					return false;
 
 				var cell = CurrentLevel.map_cells[xxx][yyy], unitid = MapCell.getSingleUserId(cell);
-				if ((cell.type!=CELL_TYPE_EMPTY && cell.type!=CELL_TYPE_WATER) || cell.shroud==1 || (unitid!=-1 && unitid!=unit))
+				if ((cell.type!=CELL_TYPE_EMPTY && cell.type!=CELL_TYPE_WATER) || (check_shroud && cell.shroud==1) || (unitid!=-1 && unitid!=unit))
 					return false;
 			}
 		}

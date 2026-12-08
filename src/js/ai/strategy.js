@@ -240,9 +240,12 @@ var StrategyAI = {
 			obj = this.buildables[i];
 			prices[obj.obj_name] = obj.cost;
 			buildable[obj.obj_name] = !!obj.enabled[px];  // v1.1: same source the build menu shades from
-			if (obj.producing_count > 0)
+			var qcount = (typeof ProducingQueue !== 'undefined' && ProducingQueue.getCount)
+				? ProducingQueue.getCount(obj, px)
+				: (obj.producing_count || 0);
+			if (qcount > 0)
 			{
-				counts[obj.obj_name] = (counts[obj.obj_name] || 0) + obj.producing_count;
+				counts[obj.obj_name] = (counts[obj.obj_name] || 0) + qcount;
 			}
 		}
 

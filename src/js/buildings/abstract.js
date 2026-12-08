@@ -864,11 +864,14 @@ function AbstractBuilding()
 	{
 		this._proto.count[this.player]++;
 		
-		if (this.state == BUILDING_STATE_CONSTRUCTION)
-			InterfaceSoundQueue.addSound('construction_complete');
-		if (this.state == BUILDING_STATE_UPGRADING)
-			InterfaceSoundQueue.addSound('construction_complete');
-			this.health = this._proto.health_max;
+		if (this.player == PLAYER_HUMAN)
+		{
+			if (this.state == BUILDING_STATE_CONSTRUCTION)
+				InterfaceSoundQueue.addSound('construction_complete');
+			if (this.state == BUILDING_STATE_UPGRADING)
+				InterfaceSoundQueue.addSound('construction_complete');
+		}
+		this.health = this._proto.health_max;
 		
 		InterfaceConstructManager.recalcUnitAvailability(this.player);
 
@@ -979,11 +982,11 @@ AbstractBuilding.createNew = function(obj, x, y, player, instant_build)
 		new_obj.state = BUILDING_STATE_NORMAL;
 		new_obj.health = obj.health_max;
 		new_obj.onConstructed();
-		obj.count[player]++;
 	}
 	else
 	{
-		InterfaceSoundQueue.addSound('construction_under_way');
+		if (player == PLAYER_HUMAN)
+			InterfaceSoundQueue.addSound('construction_under_way');
 		var time = (game.debug.quick_build) ? 2 : obj.build_time;
 		ActionsHeap.add(uid, 'construct', {
 			steps: time,
@@ -994,18 +997,21 @@ AbstractBuilding.createNew = function(obj, x, y, player, instant_build)
 	}
 };
 
-AbstractBuilding.canBuild = function(obj, x, y, unit)
+AbstractBuilding.canBuild = function(obj, x, y, unit, player)
 {
-	if (!game.players[PLAYER_HUMAN].haveEnoughMoney(obj.cost))
+	if (player === undefined)
+		player = (unit !== undefined && game.objects[unit]) ? game.objects[unit].player : PLAYER_HUMAN;
+
+	if (!game.players[player] || !game.players[player].haveEnoughMoney(obj.cost))
 		return false;
 	
-	if (!obj.enabled[PLAYER_HUMAN])
+	if (!obj.enabled[player])
 		return false;
 	
 	if (obj.is_bridge)
-		return BridgeTypeBuilding.canBuild(obj, x, y, unit);
+		return BridgeTypeBuilding.canBuild(obj, x, y, unit, player);
 	
-	var i = -1;
+	var i = -1, check_shroud = (player == PLAYER_HUMAN);
 	
 	for (var xx = 0; xx<obj.cell_size.x; ++xx)
 	{
@@ -1025,7 +1031,7 @@ AbstractBuilding.canBuild = function(obj, x, y, unit)
 				return false;
 			
 			var cell = CurrentLevel.map_cells[xxx][yyy], unitid = MapCell.getSingleUserId(cell);
-			if (cell.type!=CELL_TYPE_EMPTY || cell.shroud==1 || (unitid!=-1 && unitid!=unit))
+			if (cell.type!=CELL_TYPE_EMPTY || (check_shroud && cell.shroud==1) || (unitid!=-1 && unitid!=unit))
 				return false;
 		}
 	}

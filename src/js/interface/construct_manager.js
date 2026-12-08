@@ -213,8 +213,8 @@ var InterfaceConstructManager = {
 							this.available_units[i].enabled[PLAYER_HUMAN],
 							!AbstractBuilding.canSelectedProduce(this.available_units[i])
 						);
-						if (this.available_units[i].producing_count > 0)
-							this._canvasRedraw(i-offset);
+							if (ProducingQueue.getCount(this.available_units[i], PLAYER_HUMAN) > 0)
+								this._canvasRedraw(i-offset);
 					}
 					break;
 				case CM_VIEW_BUILDINGS:
@@ -452,12 +452,13 @@ var InterfaceConstructManager = {
 			obj = this.available_units[offset + index], 
 			ctx = $('#cell_canvas_' + index).get(0).getContext('2d');
 		
-		if (obj.producing_count == 0)
+		var count = ProducingQueue.getCount(obj, PLAYER_HUMAN);
+		if (count == 0)
 			return;
 		
 		ctx.clearRect(0, 0, 64, 50);
 		
-		prog = obj.producing_progress/obj.construction_time;
+		prog = ProducingQueue.getProgress(obj, PLAYER_HUMAN)/obj.construction_time;
 		if (prog > 0 && prog < 1)
 		{
 			to_point = Math.PI*1.5 - (1-prog)*2*Math.PI;
@@ -479,8 +480,8 @@ var InterfaceConstructManager = {
 			ctx.fill();
 		}
 		
-		txt = obj.producing_count.toString();
-		if (obj.producing_paused)
+		txt = count.toString();
+		if (ProducingQueue.isPaused(obj, PLAYER_HUMAN))
 			txt += ' [P]';
 		game.fontDraw.drawOnCanvas(txt, ctx, 13, 2, 'yellow');
 	},

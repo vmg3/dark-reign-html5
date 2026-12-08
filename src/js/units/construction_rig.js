@@ -14,13 +14,22 @@ function ConstructionRigUnit(pos_x, pos_y, player)
 		};
 		
 		if (this._isBuldingCell(this.getCell()))
+		{
 			this._startBuild();
+			return true;
+		}
 		else
 		{
-			this._playSound(this._proto.response_sounds);
+			if (this.player == PLAYER_HUMAN)
+				this._playSound(this._proto.response_sounds);
 			var pos = PathFinder.findNearestStandCell(x + build.cell_padding.x, y + build.cell_padding.y);
 			if (pos !== null)
+			{
 				this._move(pos.x, pos.y);
+				return true;
+			}
+			this.action = { type: '' };
+			return false;
 		}
 	};
 	
@@ -35,12 +44,16 @@ function ConstructionRigUnit(pos_x, pos_y, player)
 	
 	this._startBuild = function()
 	{
-		if (AbstractBuilding.canBuild(this.action.object, this.action.position.x, this.action.position.y, this.uid))
+		if (AbstractBuilding.canBuild(this.action.object, this.action.position.x, this.action.position.y, this.uid, this.player))
 		{
 			AbstractBuilding.createNew(this.action.object, this.action.position.x, this.action.position.y, this.player);
 			if (this.is_selected)
 				InterfaceConstructManager.drawUnits();
 			game.kill_objects.push(this.uid);
+		}
+		else
+		{
+			this.action = { type: '' };
 		}
 	};
 	
@@ -70,6 +83,7 @@ function ConstructionRigUnit(pos_x, pos_y, player)
 					if (this._isBuldingCell(pos))
 						return this._startBuild();
 				}
+				this.action = { type: '' };
 			}
 			
 			this.state = UNIT_STATE_STAND;
