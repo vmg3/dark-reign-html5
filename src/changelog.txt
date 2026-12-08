@@ -1,4 +1,33 @@
 
+## 2026-12-08b (z) — PLAN 2 GROUNDWORK: scenario end conditions + alliances (aipmanual spec), .SCN/.END/.FSM parser
+
+Parker approved plan 1 then 2 in the pinned session (plan 1 = D23,
+landed). Plan 2 = the ISO campaign port; the info-kit docs
+(te.pdf/aipmanual.pdf) are its working spec. First slice:
+- js/scenario.js — Scenario.setup(matrix, humanTeam) +
+  checkGameOver(): the aipmanual's default kill-all NON-ALLIES with
+  the no-lose-state semantics (you lose when another team wins; your
+  side stays alive while allies stand — the donations rule). game.js
+  _checkGameOver now delegates; with no matrix set this is
+  byte-for-byte the old 2013 two-player rule — fg1/imp1/test1
+  behaviour unchanged. game.start() resets scenario state.
+- scripts/scn-parse.js — parses the original .SCN/.END/.FSM grammar
+  (teams/alliances/credits/regions/special-forces/things/buildings/
+  units/waypoints/trails/tactai; end- and AI-cond trees with criteria).
+  224/224 corpus files parse clean. Corpus archaeology locked into
+  scripts/test-scn.js (5th suite): sides 0-3 in the wild, M09F's
+  missing-F FSM-name typos (engine fell back to default FSM),
+  GiveSpecialForces(group TEAM 0-8), region 0 = no destination, 281
+  SF unit ids that must be .MAP-defined, 55 missions on default
+  kill-all vs 27 with .END trees.
+- scripts/test-scenario.js (6th suite): 16 checks — legacy parity,
+  M01F matrix semantics, ally/donation rules, mutual annihilation
+  ordering, reset roundtrip.
+- CAMPAIGN-NOTES.md: grammar quick reference, corpus facts, roadmap
+  (map converter -> SCN loader -> END interpreter -> FSM -> BUCS).
+- Verified: 6/6 suites green, boot-smoke 9/9 clean.
+- game.html: +js/scenario.js?v=20261208a.
+
 ## 2026-12-08a (z) — D23 follow-up: B = power up/down (the bolt gets a key); Field Manual catches up on D23
 
 - The bolt button had no keyboard shortcut (open item since D23). The

@@ -290,7 +290,11 @@ function Game()
 	this.start = function()
 	{
 		var game = this;
-		
+
+		// 2026-12-08 (z): scenario state (alliance matrix, human team) is
+		// per-level — clear before the run loop and any loader setup.
+		Scenario.reset();
+
 		if (USER_WORKER_TIMER) {
 			GAME_TIMER && WorkerTimers.clearTimeout(GAME_TIMER);
 			(function render() {
@@ -456,18 +460,13 @@ function Game()
 
 	this._checkGameOver = function() {
 
-		var i, cur_unit;
-		var playersUnits = {};
-		for (i in this.objects) {	
-			cur_unit = this.objects[i];
-			if ((cur_unit instanceof AbstractBuilding || cur_unit instanceof AbstractUnit)) {
-				playersUnits[cur_unit.player] = playersUnits[cur_unit.player] ? playersUnits[cur_unit.player] + 1 : 1;
-			}
-		}
-
-		if (!playersUnits[PLAYER_HUMAN]) {
+		// 2026-12-08 (z, Plan 2 groundwork): Scenario owns end conditions
+		// now — without a matrix set this is byte-for-byte the old 2013
+		// two-player rule (js/scenario.js legacy fast-path).
+		var outcome = Scenario.checkGameOver(this.objects);
+		if (outcome === 'lose') {
 			this.gameOver(false)
-		} else if (!playersUnits[PLAYER_COMPUTER1]) {
+		} else if (outcome === 'win') {
 			this.gameOver(true)
 		}
 	}
