@@ -1,4 +1,23 @@
 
+## 2026-12-08i (z) — D24e: Sealed unpainted river-edge teleport crack on test1 & fg1 + fog edge fix
+
+Parker playtest report ("enemy appears right next to the base... even the
+team is disappearing in the top right near the river and appearing on the
+other side like teleporting"):
+- Root cause: the 2013 map_cells arrays for test1 & fg1 painted the north
+  river (type=2) up to x=78 and left the rightmost column x=79 (y=10..18)
+  dry (type=0) — plus bottom-left water border cells (x=0, y=108 and
+  x=0..5, y=119). Back in 2013 pathfinding skipped x=79; once the edge
+  pathfinding fix landed, x=79 opened a 1-tile secret land bridge right
+  through the river hidden under the black shroud border. Both teams
+  marched into the black edge at x=79 and popped out on the opposite shore
+  right beside the Water Launch Pad, bypassing the bridges completely.
+- Fix: sealed all unpainted water-border cells in test1/map.js & fg1/map.js
+  (x=79 y=10..18, x=0 y=108, x=0..5 y=119 -> type=2) and fixed fog.js
+  _last_x/_last_y off-by-one (size - 1 instead of size - 2; fog.js?v=20261208a).
+- Verified live: both human and AI paths now cross strictly over the real
+  bridges (x=62..63 on test1, x=23 on fg1); zero edge-bypass crossings.
+
 ## 2026-12-08h (z) — D24d: Firefox Strict/RFP compatibility + Bion/First-Aid Lab fix + scrollable Command Net chat
 
 Parker's live Firefox + playtest report ("ass kicked good and proper :)",

@@ -1,8 +1,8 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: D24d (Firefox RFP/canvas-readback fix + Bion/First-Aid Lab fix +
-scrollable/expandable Command Net chat + relay Cache-Control: no-cache;
-9 suites, Chrome boot-smoke + Firefox 161 RFP=true verified) — 2026-12-08 night.
+CURRENT: D24e (sealed unpainted river-edge bypass on x=79 in test1/fg1 +
+fog.js border clamp; plus D24d Firefox RFP fix, Bion clearance, scrollable
+chat, relay no-cache; 9 suites + Chrome/Firefox verified) — 2026-12-08 night.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.

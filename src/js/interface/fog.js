@@ -15,8 +15,8 @@ var InterfaceFogOfWar = {
 		this._fog_ctx.fillStyle = '#000';
 		
 		this._layer_size = {x: CELL_SIZE*level_data.size.x, y: CELL_SIZE*level_data.size.y};
-		this._last_x = level_data.size.x - 2;
-		this._last_y = level_data.size.y - 2;
+		this._last_x = level_data.size.x - 1;
+		this._last_y = level_data.size.y - 1;
 		
 		//Precalculate offsets
 		this._fog_img_offsets = []
