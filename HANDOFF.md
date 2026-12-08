@@ -1,9 +1,26 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: d0af36a (D23: power-as-gameplay — bolt button works, under-power penalties) — 2026-12-07 evening.
+CURRENT: 76b4370 (Plan 2 groundwork: Scenario end conditions + alliances;
+.scn/.end/.fsm parser + corpus suite) — 2026-12-08.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
+
+NOTE 2026-12-08 (z): direction RESOLVED — Parker approved plan 1 then 2 in
+the pinned "Dark Reign Game Assets & Multiplayer Planning" session (found
+via the pinned task list; its tail had the ruling). Plan 1 = D23 power,
+landed. Plan 2 = ISO campaign port, spec'd by the info kit
+(te.pdf + aipmanual.pdf — now the working docs, not just reading). Today's
+slices: B arms the bolt (+Field Manual caught up on D23), then campaign
+groundwork — scripts/scn-parse.js (224/224 ISO files parse),
+scripts/test-scn.js (corpus invariants + M01F ground truth),
+src/js/scenario.js (kill-all-non-allies + alliance matrix, legacy rule
+preserved verbatim), scripts/test-scenario.js. Suite count is now SIX:
+strategy/upgrades/economy/art + scn + scenario. See CAMPAIGN-NOTES.md for
+the grammar reference and the roadmap (map converter -> SCN loader ->
+END interpreter -> FSM -> BUCS). D23 open eyeball still stands: nobody has
+clicked the bolt in-game yet (B key now works too).
+
 
 DIVE RULE: before starting work, post one line to cookie-lab comms —
 "diving in from <hash>". Two-versions-back anchoring is a known house
@@ -114,6 +131,9 @@ failure — use it before every handoff.
   script tags. Bust the PAGE URL (?fresh=<ts>) when testing.
 - Test before F5: node scripts/test-strategy.js && node scripts/test-upgrades.js
   && node scripts/test-economy.js && node scripts/test-art.js
+  && node scripts/test-scn.js && node scripts/test-scenario.js (six suites
+  since 2026-12-08; test-scn needs the ISO extract at ../iso-extract,
+  override DR_SCENARIO_DIR)
   Boot sweep: node scripts/boot-smoke.js (relay up, exits non-zero on any
   failure).
 - Read comms at every turn boundary: cookie-lab/comms/read.sh <name>
