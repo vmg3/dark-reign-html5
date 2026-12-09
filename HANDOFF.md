@@ -1,7 +1,7 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 997e5f4 (Plan 2 vertical slice: M01F playable from the ISO) —
-2026-12-10 morning.
+CURRENT: a6b4e1f (D25 campaign difficulty ladder: Easy/Normal/Hard) —
+2026-12-10.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
@@ -235,6 +235,23 @@ interpreters = roadmap 3-4. Next campaign slices: batch the remaining
 FIXED missions through the converter, then .END interpreter (real
 win conditions — M01F needs CritDestroyBuilding), then .FSM (enemy
 AI personality switching — Xenite II AIPs ready at extras/).
+
+## 2026-12-10 midday (z): D25 difficulty ladder + terrain notes
+
+- D25 (a6b4e1f): campaign missions resolve the enemy brain from the
+  DIFFICULTY select in the Menu tab (persists via localStorage):
+  Easy = Recruit brain (thinks 6s, waves at 8, 8k), Normal = Radec,
+  Hard = Trilkin. Campaign default EASY; sandbox maps keep Radec.
+  Parker's M01F report: "the difficulty is insane... the game AI comes
+  and is attacking the new user very harshly" — root cause: campaign
+  missions booted the baseline brain + 15k SCN credits. M01F now boots
+  Recruit.
+- TERRAIN (Parker: "snow terrain looks a little blotchy... tiles need
+  rotating") — open, cosmetic. The snow atlas tiles are high-contrast
+  white/dirt without the original's 4 blending masks. Candidates:
+  smoothest-variant selection per ground class (contrast scoring on
+  imp1.png tiles), or the blending-mask pass after the FTG/SPR decode.
+  NOT the priority; difficulty was.
 
 ## Next-session queue
 

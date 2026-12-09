@@ -251,6 +251,15 @@ This lands the mechanics behind it:
 - Housekeeping: comment date typo fixed (2026-12-29 -> 2026-11-29,
   D10 credit line in construct_queue.js).
 
+## 2026-12-10b (z) — D25: campaign difficulty ladder (Easy/Normal/Hard)
+- Campaign missions resolve the enemy brain from the Menu-tab DIFFICULTY
+  select (persists via localStorage): Easy = Recruit brain, Normal =
+  Radec baseline, Hard = Trilkin. Campaign default EASY — Parker's M01F
+  play-test: "the difficulty is insane... attacking the new user very
+  harshly". Root cause: campaign missions booted the baseline radec
+  brain + 15k SCN credits against a brand-new player. Sandbox maps keep
+  the baseline. Live swap verified (recruit -> trilkin -> recruit).
+
 ## 2026-12-10 (z) — Plan 2: M01F VERTICAL SLICE — first campaign mission playable
 
 scripts/build-m01f.js: ISO M01F.SCN + M01F.MAP -> js/levels/m01f/.
