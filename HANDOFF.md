@@ -1,6 +1,10 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: 21f4845-lineage, HEAD = D26 spectate comforts — 2026-12-10.
+CURRENT: 21f4845-lineage, HEAD = a7608f2 M01F play-test fixes — 2026-12-10.
+  Freighters unstuck (map_cells [x][y] orientation + domain passability + footprint-edge
+  harvest + re-seek); AI attack grace per preset (recruit 180s / radec 90s / martel 60s).
+  NEXT SESSION: Parker live re-test of m01f Easy (freighters off pads, breathing room for
+  first rig); then long-watch confirm of wave timing; then M01F menu dial / .END interpreter.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
