@@ -29,11 +29,17 @@ function WaterLaunchPadBuilding(pos_x, pos_y, player)
 		game.viewport_ctx.fillRect(top_x + 1, top_y + 47 - water_h, 2, water_h);
 	};
 	
-	this.onConstructedCustom = function() 
+	this.onConstructedCustom = function()
 	{
 		var cell = this.getCell();
+		// 2026-12-10 (z, Parker M01F report): the fixed offset can land in
+		// NOWALK/water on authored maps (m01f's pad sits on a lake shore) —
+		// the newborn freighter spawned trapped. Take the nearest verified
+		// empty cell, fall back to the old offset.
+		var spawn = PathFinder.findNearestEmptyCell(cell.x + 3, cell.y + 1, MOVE_MODE_GROUND) ||
+			{ x: cell.x + 3, y: cell.y + 1 };
 		AbstractUnit
-			.createNew(FreighterUnit, cell.x + 3, cell.y + 1, this.player, true)
+			.createNew(FreighterUnit, spawn.x, spawn.y, this.player, true)
 			.orderHarvest(this);
 	};
 	

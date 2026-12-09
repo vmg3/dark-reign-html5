@@ -476,3 +476,32 @@ Bust the page URL (?fresh=<ts>) when testing.
 - Manual updated: EXPLORE section + IMP1 briefing corrected (enemy AI is
   defensive-only: tactical.js + defense.js are the ONLY wired modules;
   economy/strategy exist unused — the enemy never builds or attacks first).
+
+12-10b (z): M01F play-test fixes — Parker's two bugs nailed.
+  Freighters stuck on pads: THREE stacked causes.
+   (1) build-m01f emitted map_cells ROW-major [y][x]; the engine indexes
+       grid[x][y] everywhere (Graph, markCellsOnMap, renderer) — on the
+       square 60x60 map passability was silently diagonal-mirrored.
+       Now column-major, matching test1/fg1 (80x120 arrays, x first).
+   (2) passability rule was a tile-value water guess (v%64<8, CK tile
+       order) — wrong for imp1.png's direct atlas layout, froze whole
+       basins the ISO's own ground domain (L0) says are walkable
+       (frozen lakes!). Now: domain 0=blocked -> type 2, else type 0,
+       exactly test1's two-value convention. Map is one landmass
+       (3192/3600 cells, pad<->HQ<->wells<->IMP base all connected).
+   (3) freighter _findReachableResource pathed to pickup cell (x+1,y+1)
+       which sits INSIDE a 2x2 well/mine footprint (CELL_TYPE_BUILDING)
+       — auto-harvest never worked on ANY map (test1 masked it: manual
+       orders bypass the finder). Now tries the footprint's outer edges.
+   + pads/generators spawn freighters on findNearestEmptyCell (old fixed
+     offset could land in NOWALK/water).
+   + freighter runStandCustom: born-before-their-wells freighters (SCN
+     building order) re-seek every 2s from the shared STAND case
+     (units/abstract.js); player-ordered freighters never hijacked.
+  Attacked before first rig: recruit/radec/martel now carry
+  ATTACK_GRACE_RUNS (180s/90s/60s) gating the FIRST offense wave in
+  decide() (live only; legacy callers + tests unchanged; trilkin/togra
+  stay instant). M01F hands the IMP a 12-unit garrison which satisfied
+  ATTACK_ARMY_SIZE at boot — wave marched immediately.
+  Verified live: all three m01f freighters hauling (res=50, go_base);
+  IMP posture build_up well past old instant-wave point. 9/9 suites.

@@ -28,7 +28,10 @@ var AIKnobs = {
 			label: 'Recruit',
 			constants: {
 				TICK_RUNS: 300, DEFEND_RADIUS: 8, ATTACK_ARMY_SIZE: 8,
-				START_MONEY: 8000, TARGET_TURRETS: 2, MAX_LAUNCH_PADS: 1
+				START_MONEY: 8000, TARGET_TURRETS: 2, MAX_LAUNCH_PADS: 1,
+				// ~180s: the teaching wheels hold their first wave so a new
+				// player can get their first rig out (Parker 12-10).
+				ATTACK_GRACE_RUNS: 9000
 			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
@@ -45,7 +48,8 @@ var AIKnobs = {
 			label: 'Radec (default)',
 			constants: {
 				TICK_RUNS: 100, DEFEND_RADIUS: 12, ATTACK_ARMY_SIZE: 4,
-				START_MONEY: 15000, TARGET_TURRETS: 4, MAX_LAUNCH_PADS: 1
+				START_MONEY: 15000, TARGET_TURRETS: 4, MAX_LAUNCH_PADS: 1,
+				ATTACK_GRACE_RUNS: 4500   // ~90s opening build-up
 			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
@@ -63,7 +67,8 @@ var AIKnobs = {
 			label: 'Martel (defensive)',
 			constants: {
 				TICK_RUNS: 100, DEFEND_RADIUS: 18, ATTACK_ARMY_SIZE: 5,
-				START_MONEY: 20000, TARGET_TURRETS: 7, MAX_LAUNCH_PADS: 2
+				START_MONEY: 20000, TARGET_TURRETS: 7, MAX_LAUNCH_PADS: 2,
+				ATTACK_GRACE_RUNS: 3000   // ~60s; fortifies before punching
 			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
@@ -80,7 +85,8 @@ var AIKnobs = {
 			label: 'Trilkin (aggressive)',
 			constants: {
 				TICK_RUNS: 60, DEFEND_RADIUS: 10, ATTACK_ARMY_SIZE: 3,
-				START_MONEY: 20000, TARGET_TURRETS: 3, MAX_LAUNCH_PADS: 2
+				START_MONEY: 20000, TARGET_TURRETS: 3, MAX_LAUNCH_PADS: 2,
+				ATTACK_GRACE_RUNS: 0      // merciless = instant pressure
 			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',
@@ -97,7 +103,8 @@ var AIKnobs = {
 			label: 'Togra (nightmare)',
 			constants: {
 				TICK_RUNS: 40, DEFEND_RADIUS: 14, ATTACK_ARMY_SIZE: 2,
-				START_MONEY: 30000, TARGET_TURRETS: 6, MAX_LAUNCH_PADS: 2
+				START_MONEY: 30000, TARGET_TURRETS: 6, MAX_LAUNCH_PADS: 2,
+				ATTACK_GRACE_RUNS: 0      // nightmare = instant pressure
 			},
 			ucp: [
 				'30, "Construction Rig", NUMBER_TO_HAVE, 1;',

@@ -149,22 +149,30 @@ const ground = layers[0].map(expandRow);
 function expandRow(row) { const out = []; for (const seg of row) for (let i = 0; i < seg[0]; i++) out.push(seg[1]); return out; }
 
 const mapTiles = [];
+// 2026-12-10 (z, Parker play-test): map_cells must be COLUMN-MAJOR
+// [x][y] — the engine indexes grid[x][y] everywhere (Graph nodes,
+// markCellsOnMap, renderer) and test1/fg1 ship 80x120 arrays for
+// 80x120 maps. The first slice emitted [y][x]; on the square 60x60
+// map nothing crashed but passability was diagonal-mirrored, which
+// blocked exactly the pads/wells pockets (freighters stuck on pads).
+//
+// Passability comes from the ISO's OWN ground domain (L0: 0 = blocked,
+// 1-3 = passable flavors) — the same grid the original engine pathed
+// on. The earlier tile-based water guess (v%64<8, CK tile order) is
+// wrong for imp1.png's direct atlas layout and froze whole basins the
+// domain says are walkable (frozen lakes — it's a snow map). test1/fg1
+// ship only types 0 (passable) and 2 (blocked, flyable); do the same.
 const mapCells = [];
+for (let x = 0; x < W; ++x) mapCells.push(new Array(H).fill(0));
 for (let y = 0; y < H; y++) {
-	const trow = [], crow = [];
+	const trow = [];
 	for (let x = 0; x < W; x++) {
 		const cellIdx = y * W + x;
 		const t = map.tiles[cellIdx];
 		trow.push(t.v);
-		const kind = t.v & 7;                     // low-3 type code (7 = tree)
-		const within = t.v % 64;                  // CK order: 0-7 water, 8-31 ground, ...
-		const isWater = within < 8;
-		const isTree = kind === 7;
-		const passable = ground[y][x] !== 0 && !isWater && !isTree;
-		crow.push(passable ? 0 : (isWater ? 2 : (isTree ? 1 : 3)));
+		mapCells[x][y] = ground[y][x] !== 0 ? 0 : 2;
 	}
 	mapTiles.push(trow);
-	mapCells.push(crow);
 }
 
 // ---- minimap render (2px per cell) ----

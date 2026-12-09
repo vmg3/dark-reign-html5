@@ -18,10 +18,36 @@ function FreighterUnit(pos_x, pos_y, player)
 	
 	this.init(pos_x, pos_y);
 	
-	this.runCustom = function() 
+	// 2026-12-10 (z, Parker M01F report): freighters born from authored-map
+	// pads can beat their wells into the world (the SCN creates buildings
+	// in authored order — pad before wells), so the boot-time harvest
+	// search finds nothing and they stand forever. The AI's harvester
+	// maintenance re-orders its own freighters; a HUMAN freighter has
+	// nobody to nudge it. Called from the shared STAND case; re-seek
+	// every ~2s while idle with a base but no resource target. Never
+	// touches player-ordered freighters (orderStop/orderMove reset
+	// action.building, and an active cycle has a well set).
+	this.runStandCustom = function()
+	{
+		if (this.action &&
+			this.action.building != -1 && this.action.building !== undefined &&
+			(this.action.well == -1 || this.action.well === undefined))
+		{
+			var now = performance.now();
+			if (!this._next_reseek || now > this._next_reseek)
+			{
+				this._next_reseek = now + 2000;
+				var base = AbstractBuilding.getById(this.action.building);
+				if (base)
+					this.orderHarvest(base, false);
+			}
+		}
+	};
+
+	this.runCustom = function()
 	{
 		var obj;
-		
+
 		switch (this.state)
 		{
 			case UNIT_STATE_LOADING:
@@ -101,15 +127,31 @@ function FreighterUnit(pos_x, pos_y, player)
 			if (o.res_now !== undefined && o.res_now <= 0)
 				continue;
 			c = o.getCell();
-			// Skip wells/mines whose pickup cell (x+1, y+1) is obstructed by a building/obstacle
-			if (CurrentLevel.map_cells[c.x + 1] && CurrentLevel.map_cells[c.x + 1][c.y + 1] &&
-				CurrentLevel.map_cells[c.x + 1][c.y + 1].type != CELL_TYPE_EMPTY)
-				continue;
-			p = PathFinder.findPath(from_cell.x, from_cell.y, c.x + 1, c.y + 1, this._proto.move_mode, false);
-			if (p.length > 0 && p.length < best_len)
+			// 2026-12-10 (z, Parker M01F report): the old pickup cell
+			// (x+1, y+1) sits INSIDE a 2x2 well/mine footprint and the
+			// building marks its own cells CELL_TYPE_BUILDING — no ground
+			// path could ever end there, so auto-harvest found no target
+			// on any map and freighters just sat on their pads. Try the
+			// cells just outside the footprint too; any reachable edge
+			// means the freighter can pull up alongside.
+			var sz = o._proto.cell_size || { x: 1, y: 1 };
+			var edges = [
+				[c.x + 1, c.y + 1], [c.x - 1, c.y], [c.x + sz.x, c.y],
+				[c.x, c.y - 1], [c.x, c.y + sz.y]
+			];
+			for (var ei = 0; ei < edges.length; ++ei)
 			{
-				best_len = p.length;
-				best = o;
+				var ex = edges[ei][0], ey = edges[ei][1];
+				if (!CurrentLevel.map_cells[ex] || CurrentLevel.map_cells[ex][ey] === undefined ||
+					CurrentLevel.map_cells[ex][ey].type != CELL_TYPE_EMPTY)
+					continue;
+				p = PathFinder.findPath(from_cell.x, from_cell.y, ex, ey, this._proto.move_mode, false);
+				if (p.length > 0 && p.length < best_len)
+				{
+					best_len = p.length;
+					best = o;
+					break;
+				}
 			}
 		}
 		return best;

@@ -32,6 +32,14 @@ var StrategyAI = {
 	// idle combat units needed before launching an attack wave
 	ATTACK_ARMY_SIZE: 4,
 
+	// 2026-12-10 (z, Parker M01F report): runs to hold the FIRST offense
+	// wave. Campaign maps hand the AI a starting garrison, which already
+	// satisfies ATTACK_ARMY_SIZE at boot — without a grace the wave
+	// marches out while the human is still building their first rig.
+	// Presets override via AIKnobs (0 = legacy instant pressure).
+	// Live play only (decide() gates on state.runs); legacy callers unaffected.
+	ATTACK_GRACE_RUNS: 0,
+
 	// opening stipend so levels without a starting pad can still build one.
 	// Once a Water Launch Pad + Freighters are active, real water sales fund
 	// ongoing war indefinitely.
@@ -220,10 +228,14 @@ var StrategyAI = {
 
 		// 2. offense — enough IDLE combat units ready: launch a wave!
 		// In live play, launching Wave 1 does NOT freeze Wave 2 production.
+		// ATTACK_GRACE_RUNS (live only, via state.runs) delays the FIRST
+		// wave so garrison-only maps don't attack at boot (Parker 12-10).
 		if (!state.threat_pos)
 		{
 			var ready = liveMode ? state.idle_combat : (state.combat || 0);
-			if (ready >= this.ATTACK_ARMY_SIZE)
+			var graced = !liveMode || state.runs === undefined ||
+				state.runs >= (this.ATTACK_GRACE_RUNS || 0);
+			if (ready >= this.ATTACK_ARMY_SIZE && graced)
 			{
 				out.actions.push({ type: 'attack' });
 				if (!liveMode)
@@ -529,6 +541,7 @@ var StrategyAI = {
 			money: pl._money,
 			combat: combat,
 			idle_combat: idle_combat,
+			runs: this._run,
 			total_units: total_units,
 			base_pos: base_pos,
 			threat_pos: threat_pos,

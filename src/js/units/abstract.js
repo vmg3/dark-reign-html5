@@ -361,6 +361,11 @@ function AbstractUnit(pos_x, pos_y, player)
 			
 			case UNIT_STATE_HEALING:
 			case UNIT_STATE_STAND:
+				// 2026-12-10 (z): optional per-type stand behaviour
+				// (freighter stranded-target re-seek) — undefined on
+				// every other unit, so this costs nothing.
+				if (this.runStandCustom)
+					this.runStandCustom();
 				break;
 				
 			case UNIT_STATE_ATTACK:

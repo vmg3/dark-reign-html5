@@ -19,8 +19,13 @@ function TaelonPowerBuilding(pos_x, pos_y, player)
 		this.res_now = 500;
 		game.players[this.player].energyAddMax(this.res_now);
 
+		// 2026-12-10 (z, Parker M01F report): spawn on a verified empty
+		// cell — the fixed offset can land in NOWALK on authored maps
+		// (same fix as the water launch pad).
+		var spawn = PathFinder.findNearestEmptyCell(cell.x + 1, cell.y + 2, MOVE_MODE_GROUND) ||
+			{ x: cell.x + 1, y: cell.y + 2 };
 		AbstractUnit
-			.createNew(FreighterUnit, cell.x + 1, cell.y + 2, this.player, true)
+			.createNew(FreighterUnit, spawn.x, spawn.y, this.player, true)
 			.orderHarvest(this);
 	};
 
