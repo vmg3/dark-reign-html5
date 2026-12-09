@@ -1,8 +1,7 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: D24e (sealed unpainted river-edge bypass on x=79 in test1/fg1 +
-fog.js border clamp; plus D24d Firefox RFP fix, Bion clearance, scrollable
-chat, relay no-cache; 9 suites + Chrome/Firefox verified) — 2026-12-08 night.
+CURRENT: 997e5f4 (Plan 2 vertical slice: M01F playable from the ISO) —
+2026-12-10 morning.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
@@ -220,6 +219,22 @@ failure — use it before every handoff.
   heal/repair was dead everywhere — test1 sandbox now carries both.
   Left-click repair verified (+15 hp/s, -12 cr/s); damaged unit + R
   walks to the station.
+
+## 2026-12-10 morning (z): M01F VERTICAL SLICE LANDED (997e5f4)
+
+Plan 2 (approved) kicked off. scripts/build-m01f.js converts
+ISO SCENARIO/FIXED/M01F (.SCN + .MAP) into js/levels/m01f/ — bootable at
+game.html#m01f. THE UNLOCK: M01F tile v values are DIRECT indices into
+imp1.png's atlas (100% overlap verified) — no art extraction needed for
+snow-mission slices. SCN placements/teams/credits/alliances all carried;
+Scenario matrix verified (human vs IMP enemy, towns neutral); matrix
+reset relocated from start() to loadLevel (it was wiping level setup).
+Slice limits: approximate tile art family, civilian-town stand-ins
+(cp/cc/civsub -> Assembly/Training/Repair neutral), .END/.FSM
+interpreters = roadmap 3-4. Next campaign slices: batch the remaining
+FIXED missions through the converter, then .END interpreter (real
+win conditions — M01F needs CritDestroyBuilding), then .FSM (enemy
+AI personality switching — Xenite II AIPs ready at extras/).
 
 ## Next-session queue
 

@@ -251,6 +251,25 @@ This lands the mechanics behind it:
 - Housekeeping: comment date typo fixed (2026-12-29 -> 2026-11-29,
   D10 credit line in construct_queue.js).
 
+## 2026-12-10 (z) — Plan 2: M01F VERTICAL SLICE — first campaign mission playable
+
+scripts/build-m01f.js: ISO M01F.SCN + M01F.MAP -> js/levels/m01f/.
+THE UNLOCK: M01F tile v values are DIRECT indices into imp1.png's
+atlas (100% overlap verified) — the snow tileset qmega laid out 47x47
+is the same family the ISO indices address, so no art extraction was
+needed for snow missions. Terrain passability from the MAP's own
+low-3 type codes + L0 pathfinding domain; water from CK tile order.
+SCN placements (52 buildings / 12 units / 856 scenery / 3 regions /
+2 SF groups) mapped to port classes with documented civilian-town
+stand-ins; 9 SCN teams collapsed to 3 slots; alliance matrix through
+Scenario.setup (verified: human-vs-IMP enemy, towns neutral); team 0
+credits + start location carried. Scenario.reset() moved from start()
+to loadLevel so the matrix survives (start() ran after the loader and
+wiped it every load).
+Reachable: game.html#m01f. Roadmap 3-4 (.END win conditions, .FSM AI
+switching) turn the slice into a real mission.
+Cache-bust: game.js -> 20261210a.
+
 ## 2026-12-07b (z) — right edge band deepened (Parker: "a little narrow on the right")
 - PANNING_FIELD_RIGHT = 48 (new tunable in constants.js): the right edge
   sits over the sidebar where most of the strip yields to interactive UI,
