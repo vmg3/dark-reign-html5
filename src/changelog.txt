@@ -251,6 +251,15 @@ This lands the mechanics behind it:
 - Housekeeping: comment date typo fixed (2026-12-29 -> 2026-11-29,
   D10 credit line in construct_queue.js).
 
+## 2026-12-10c (z) — D26: AI-vs-AI spectate comforts
+- ?ai=<preset>,<preset>#level now REVEALS the whole map (EXPLORE reveal
+  gate) and drops 3 starting Construction Rigs per side — Parker: "ai v
+  ai needs to be a basic start 3 constructors each and full map view so
+  a user can get a full picture of what is going on". Verified radec vs
+  trilkin on test1: 6 rigs, full reveal, 0 errors.
+- DEFERRED (Parker): Easy is still hard — a gentler rung below Recruit
+  (novice: no early attacks, slower eco) is down-the-track tuning.
+
 ## 2026-12-10b (z) — D25: campaign difficulty ladder (Easy/Normal/Hard)
 - Campaign missions resolve the enemy brain from the Menu-tab DIFFICULTY
   select (persists via localStorage): Easy = Recruit brain, Normal =
