@@ -155,7 +155,9 @@ function semanticScn(calls) {
 	const doc = {
 		type: 'scn',
 		version: null, terrain: null, techLevel: null,
-		defaultTeams: [],
+		defaultTeams: [],      // SetDefaultTeam sequence — placements belong
+		                    // to the LAST default team seen (grammar state)
+		currentTeam: null,
 		teams: [],
 		regions: [],        // {id, shape, x1,y1,x2,y2} in PIXELS (tile = 24px)
 		specialForces: [],  // {id, team, units:[unit ids]}
@@ -171,7 +173,7 @@ function semanticScn(calls) {
 			case 'SetVersion': doc.version = c.args[0]; break;
 			case 'SetDefaultTerrain': doc.terrain = c.args[0]; break;
 			case 'SetTechLevel': doc.techLevel = c.args[0]; break;
-			case 'SetDefaultTeam': doc.defaultTeams.push(c.args[0]); break;
+			case 'SetDefaultTeam': doc.defaultTeams.push(c.args[0]); doc.currentTeam = c.args[0]; break;
 			case 'SetTeam': {
 				const t = { n: c.args[0], side: null, group: null, credit: null, cpuLoad: null,
 					startLocation: null, end: null, fsm: null, alliance: null };
@@ -201,16 +203,16 @@ function semanticScn(calls) {
 				break;
 			}
 			case 'AddThingAt':
-				doc.things.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3] });
+				doc.things.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], team: doc.currentTeam });
 				break;
 			case 'AddBuildingAt':
-				doc.buildings.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], marker: c.args[4] });
+				doc.buildings.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], marker: c.args[4], team: doc.currentTeam });
 				break;
 			case 'AddDamagedBuildingAt':
-				doc.buildings.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], marker: c.args[4], damagedPct: c.args[5] });
+				doc.buildings.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], marker: c.args[4], damagedPct: c.args[5], team: doc.currentTeam });
 				break;
 			case 'PutUnitAt':
-				doc.units.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3] });
+				doc.units.push({ id: c.args[0], proto: c.args[1], x: c.args[2], y: c.args[3], team: doc.currentTeam });
 				break;
 			case 'AddWaypoint':
 				doc.waypoints.push({ unit: c.args[0], mode: c.args[1], x: c.args[2], y: c.args[3], z: c.args[4] });

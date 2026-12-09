@@ -91,6 +91,12 @@ function Game()
 
 		this.cancelDraw();
 
+		// 2026-12-10 (z): scenario state is per-level — reset BEFORE the
+		// loader runs, so a scenario level's getInitUnits can install its
+		// alliance matrix (m01f) and start() won't wipe it afterwards.
+		// (Was in start(): ran after the loader and erased the matrix.)
+		Scenario.reset();
+
 		this.level = level
  		this.resources = new ResourseLoader();
 
@@ -367,10 +373,6 @@ function Game()
 	this.start = function()
 	{
 		var game = this;
-
-		// 2026-12-08 (z): scenario state (alliance matrix, human team) is
-		// per-level — clear before the run loop and any loader setup.
-		Scenario.reset();
 
 		if (USER_WORKER_TIMER) {
 			GAME_TIMER && WorkerTimers.clearTimeout(GAME_TIMER);
