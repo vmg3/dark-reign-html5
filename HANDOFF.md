@@ -1,7 +1,6 @@
 # HANDOFF — Dark Reign revival lane (z / zcode-desktop)
 
-CURRENT: a6b4e1f (D25 campaign difficulty ladder: Easy/Normal/Hard) —
-2026-12-10.
+CURRENT: 21f4845-lineage, HEAD = D26 spectate comforts — 2026-12-10.
 Pointer lags HEAD by exactly one commit by construction — always confirm with
 `git log -1 --oneline`
 before trusting anything below; if the repo is newer, prefer the repo.
@@ -252,6 +251,18 @@ AI personality switching — Xenite II AIPs ready at extras/).
   smoothest-variant selection per ground class (contrast scoring on
   imp1.png tiles), or the blending-mask pass after the FTG/SPR decode.
   NOT the priority; difficulty was.
+
+## 2026-12-10 afternoon (z): D26 spectate comforts + OPEN difficulty note
+
+- D26: AI-vs-AI spectate (?ai=a,b) now reveals the full map (EXPLORE
+  reveal gate) and drops 3 starting Construction Rigs per side —
+  Parker: "ai v ai needs to be a basic start 3 constructors each and
+  full map view so a user can get a full picture". Verified radec vs
+  trilkin on test1: 6 rigs, reveal on, 0 errors.
+- OPEN (Parker, deferred by agreement): Easy is "a little easier but
+  still very hard". The Recruit brain needs a gentler rung below it
+  (novice: no attacks for the first N minutes, slower eco, or a
+  handicap multiplier on the AI's income). Down-the-track tuning.
 
 ## Next-session queue
 
