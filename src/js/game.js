@@ -330,6 +330,26 @@ function Game()
 					(AIKnobs.presets[sides[1]] || AIKnobs.presets[AIKnobs.DEFAULT]).label;
 				console.info('AI vs AI: side A "' + this.aiLabels[PLAYER_HUMAN] +
 					'" vs side B "' + this.aiLabels[PLAYER_COMPUTER1] + '" — spectating');
+
+				// 2026-12-10 (z, D26, Parker): spectate comforts — FULL MAP
+				// VIEW (same reveal the EXPLORE mode uses) so the user sees
+				// the whole battle unfold, and 3 starting Construction Rigs
+				// per side so both economies are up and building from the
+				// first seconds instead of the AI's slower opening.
+				GAMECONFIG.reveal = true;
+				for (var spSide = 0; spSide < this.aiBrains.length; ++spSide)
+				{
+					var spPlayer = this.aiBrains[spSide].player_type;
+					var spStart = CurrentLevel.start_positions[spSide] || CurrentLevel.start_positions[0];
+					for (var spR = 0; spR < 3; ++spR)
+					{
+						var spCell = PathFinder.findNearestEmptyCell(
+							spStart.x + 2 + spR, spStart.y + 2 + spR, MOVE_MODE_GROUND) ||
+							{ x: spStart.x + 2 + spR, y: spStart.y + 2 + spR };
+						AbstractUnit.createNew(ConstructionRigUnit, spCell.x, spCell.y, spPlayer, true);
+					}
+				}
+				console.info('Spectate: full map view + 3 construction rigs per side');
 			}
 			else if (this.players[PLAYER_COMPUTER1])
 			{
