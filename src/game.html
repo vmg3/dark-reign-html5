@@ -23,7 +23,7 @@
 		<script type="text/javascript" src="js/interface/energy.js?v=20261127i"></script>
 		<script type="text/javascript" src="js/interface/minimap.js?v=20261208a"></script>
 		<script type="text/javascript" src="js/interface/music_player.js?v=20261127i"></script>
-		<script type="text/javascript" src="js/interface/interface.js?v=20261208b"></script>
+		<script type="text/javascript" src="js/interface/interface.js?v=20261210a"></script>
 		<script type="text/javascript" src="js/interface/construct_manager.js?v=20261208a"></script>
 		<script type="text/javascript" src="js/interface/fog.js?v=20261208a"></script>
 		<script type="text/javascript" src="js/resources.js?v=20261208a"></script>
@@ -113,7 +113,7 @@
 		<script type="text/javascript" src="js/object_draw.js?v=20261207a"></script>
 		<script type="text/javascript" src="js/browser_check.js?v=20261127i"></script>
 		<script type="text/javascript" src="js/shell/main.js?v=20261206b"></script>
-		<script type="text/javascript" src="js/game.js?v=20261210a"></script>
+		<script type="text/javascript" src="js/game.js?v=20261210b"></script>
 		<script type="text/javascript" src="js/cheats.js?v=20261206b"></script>
 	</head>
 	<body class="body-game">
@@ -292,7 +292,13 @@
 								<img />
 							</div>
 							<div id="menu_enemy_box" style="margin:6px 10px 0;text-align:center;font:bold 11px 'Lucida Console',Monaco,monospace;color:#ffb020;">
-								<label for="menu_enemy_ai" style="letter-spacing:1px;display:block;margin-bottom:2px;">ENEMY AI</label>
+								<label for="menu_difficulty" style="letter-spacing:1px;display:block;margin-bottom:2px;color:#7fd4ff;">DIFFICULTY</label>
+								<select id="menu_difficulty" style="width:144px;background:#14100a;color:#7fd4ff;border:1px solid #6b5a2e;font:bold 11px 'Lucida Console',Monaco,monospace;padding:2px 4px;cursor:pointer;">
+									<option value="easy">Easy — learning curve</option>
+									<option value="normal">Normal — a fair fight</option>
+									<option value="hard">Hard — good luck</option>
+								</select>
+								<label for="menu_enemy_ai" style="letter-spacing:1px;display:block;margin:6px 0 2px;">ENEMY AI</label>
 								<select id="menu_enemy_ai" style="width:144px;background:#14100a;color:#ffd270;border:1px solid #6b5a2e;font:bold 11px 'Lucida Console',Monaco,monospace;padding:2px 4px;cursor:pointer;"></select>
 							</div>
 						</div>

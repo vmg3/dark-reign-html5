@@ -73,6 +73,26 @@ var InterfaceGUI = {
 			: (typeof StrategyAI !== 'undefined' ? StrategyAI : null);
 		var cur = (brain && brain.presetName) || AIKnobs.current || AIKnobs.DEFAULT;
 		$sel.val(cur);
+
+		// 2026-12-10 (z, D25): campaign difficulty select — Easy/Normal/Hard
+		// maps to an AIKnobs preset, persists across missions. Campaign
+		// missions default to EASY (Parker play-test: "the difficulty is
+		// insane... there needs to be a learning curve or proper easy,
+		// novice mode"). The enemy commander picker above stays free for
+		// personality swaps; this select is the difficulty ladder.
+		var $diff = $('#menu_difficulty');
+		if ($diff.length && !$diff.data('bound')) {
+			$diff.data('bound', true);
+			$diff.on('change', function() {
+				var val = $(this).val();
+				localStorage.setItem('dr_campaign_difficulty', val);
+				var presetMap = { easy: 'recruit', normal: 'radec', hard: 'trilkin' };
+				if (game && game.setEnemyAI)
+					game.setEnemyAI(presetMap[val] || 'radec');
+				this.blur();
+			});
+		}
+		$diff.val(localStorage.getItem('dr_campaign_difficulty') || 'easy');
 	},
 
 	toggleFullScreen: function() {

@@ -334,7 +334,26 @@ function Game()
 			else if (this.players[PLAYER_COMPUTER1])
 			{
 				var enemyMatch = (location.search || '').match(/[?&]enemy=([^&]+)/);
-				var enemyPreset = enemyMatch ? decodeURIComponent(enemyMatch[1]).toLowerCase() : AIKnobs.DEFAULT;
+				var enemyPreset;
+				if (enemyMatch) {
+					enemyPreset = decodeURIComponent(enemyMatch[1]).toLowerCase();
+				}
+				else if (CurrentLevel.scenario) {
+					// 2026-12-10 (z, D25): CAMPAIGN MISSION — the difficulty
+					// ladder owns the enemy brain (Parker play-test: the M01F
+					// baseline brain + 15k credits "scared" a new user).
+					// easy -> recruit, normal -> radec, hard -> trilkin.
+					// Defaults to EASY; the Menu-tab DIFFICULTY select
+					// persists the choice (localStorage).
+					var diff = (localStorage.getItem('dr_campaign_difficulty') || 'easy').toLowerCase();
+					var campaignMap = { easy: 'recruit', normal: 'radec', hard: 'trilkin' };
+					enemyPreset = campaignMap[diff] || 'recruit';
+					console.info('Campaign difficulty: ' + diff + ' -> enemy "' +
+						(AIKnobs.presets[enemyPreset] || { label: enemyPreset }).label + '"');
+				}
+				else {
+					enemyPreset = AIKnobs.DEFAULT;
+				}
 				if (!AIKnobs.presets[enemyPreset])
 					enemyPreset = AIKnobs.DEFAULT;
 				AIKnobs.apply(StrategyAI, enemyPreset);
